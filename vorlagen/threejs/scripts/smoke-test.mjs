@@ -40,6 +40,13 @@ try {
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(400); await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${ORDNER}/screenshot.png` });
+  // weitere Momente: etwas später im Lauf und im Hochformat (Tablet/Handy)
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${ORDNER}/spaeter.png` });
+  await page.setViewportSize({ width: 430, height: 860 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${ORDNER}/hochformat.png` });
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   const stand = hatApi ? await page.evaluate(() => ({ zustand: window.__spiel.zustand, distanz: window.__spiel.distanz })) : null;
   if (stand && !(stand.distanz > 1)) fehler.push(`Spiel bewegt sich nicht (Distanz ${stand.distanz})`);
