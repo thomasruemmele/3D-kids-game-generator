@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spiele-Generator</title>
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="/vendor/model-viewer.min.js"></script>
 </head>
 <body>
   <header>
@@ -28,9 +29,25 @@
         <textarea id="projekt-beschreibung" rows="2" placeholder="Kurzbeschreibung, z. B. 3D-Jump-and-Run für Kinder ab 7"></textarea>
       </div>
 
+      <ol class="schritte" id="schritte"></ol>
+
       <div class="karte">
-        <h3>1. Kontext</h3>
-        <p class="hinweis">Spielkonzept (Text, Markdown oder PDF) und eingescannte Zeichnungen (JPG, PNG, PDF). Schreib optional dazu, was eine Zeichnung zeigt.</p>
+        <h3>Einstellungen</h3>
+        <div class="zeile">
+          <label>Engine
+            <select id="engine"></select>
+          </label>
+          <fieldset class="modus">
+            <legend>Claude arbeitet (Konzept und Spiel) über</legend>
+            <label><input type="radio" name="modus" value="api" checked> API-Guthaben <small id="hinweis-api"></small></label>
+            <label><input type="radio" name="modus" value="abo"> Claude-Abo <small id="hinweis-abo"></small></label>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3><span class="nr">1</span> Kontext hochladen</h3>
+        <p class="hinweis">Spielkonzept (Text, Markdown oder PDF), eingescannte Zeichnungen und Fotos der Figuren (JPG, PNG, PDF). Schreib optional dazu, was eine Datei zeigt.</p>
         <ul id="kontextliste" class="kontext"></ul>
         <form id="upload">
           <input type="file" name="dateien" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md">
@@ -40,21 +57,38 @@
       </div>
 
       <div class="karte">
-        <h3>2. Engine und Bezahlweg</h3>
-        <div class="zeile">
-          <label>Engine
-            <select id="engine"></select>
-          </label>
-          <fieldset class="modus">
-            <legend>Spiel erstellen über</legend>
-            <label><input type="radio" name="modus" value="api" checked> API-Guthaben <small id="hinweis-api"></small></label>
-            <label><input type="radio" name="modus" value="abo"> Claude-Abo <small id="hinweis-abo"></small></label>
-          </fieldset>
+        <h3><span class="nr">2</span> Spielkonzept ausarbeiten <small id="konzept-info"></small></h3>
+        <p class="hinweis">Claude liest Konzept und Zeichnungen, schreibt ein ausgearbeitetes Spielkonzept und legt die Liste der Spielfiguren an. Du kannst den Text danach hier ändern.</p>
+        <form id="konzept-form">
+          <input name="hinweis" placeholder="Optional: Hinweis für Claude, z. B. „Es soll unter Wasser spielen“">
+          <button id="konzept-starten">Konzept ausarbeiten</button>
+        </form>
+        <div id="konzept-bereich" hidden>
+          <textarea id="konzept-text" rows="16" spellcheck="true"></textarea>
+          <div class="zeile knopfzeile">
+            <button id="konzept-speichern" class="leise">Änderungen speichern</button>
+            <small id="konzept-gespeichert"></small>
+          </div>
         </div>
       </div>
 
       <div class="karte">
-        <h3>3. Spiel bauen oder ändern</h3>
+        <h3><span class="nr">3</span> Spielfiguren <small id="figuren-info"></small></h3>
+        <p class="hinweis">Pro Figur: Zeichnungen oder Fotos als Vorlage wählen → <b>Nano Banana</b> malt daraus ein sauberes Figurenbild → das gewählte Bild wird mit <b>Meshy</b> zum 3D-Modell, das das Spiel verwendet.</p>
+        <div class="zeile knopfzeile">
+          <button id="alle-bilder">Bilder für alle neuen Figuren erzeugen</button>
+          <button id="alle-modelle">3D-Modelle für alle gewählten Bilder erstellen</button>
+        </div>
+        <ul id="figurenliste" class="figuren"></ul>
+        <form id="neue-figur">
+          <input name="name" placeholder="Weitere Figur, z. B. Qualle" required>
+          <button class="leise">Figur hinzufügen</button>
+        </form>
+      </div>
+
+      <div class="karte">
+        <h3><span class="nr">4</span> Spiel programmieren oder ändern</h3>
+        <p class="hinweis" id="spiel-hinweis"></p>
         <button id="neu-bauen" class="gross">Spiel bauen</button>
         <form id="aendern">
           <textarea name="wunsch" rows="3" placeholder="Was soll anders werden? z. B. „Der Hai ist zu schnell“ oder „Füge Quallen zum Werfen hinzu“"></textarea>
@@ -63,7 +97,7 @@
       </div>
 
       <div class="karte" id="lauf-karte" hidden>
-        <h3>Live-Protokoll <span id="lauf-status" class="pille"></span></h3>
+        <h3>Live-Protokoll <span id="lauf-art" class="pille"></span> <span id="lauf-status" class="pille"></span></h3>
         <button id="abbrechen" class="leise">Abbrechen</button>
         <ol id="protokoll" class="protokoll"></ol>
       </div>
