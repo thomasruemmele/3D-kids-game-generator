@@ -9,6 +9,7 @@ import * as runner from './lib/runner.js';
 import * as figuren from './lib/figuren.js';
 import * as nanobanana from './lib/nanobanana.js';
 import * as tripo from './lib/tripo.js';
+import * as gitAbgleich from './lib/git.js';
 import fs from 'node:fs/promises';
 
 try { process.loadEnvFile('.env'); } catch { /* keine .env – ok */ }
@@ -124,6 +125,11 @@ app.post('/api/projekte/:slug/figuren/:id/modell', asyncRoute(async (req, res) =
 app.get('/api/projekte/:slug/figuren/:id/datei/:datei', (req, res) => {
   res.sendFile(figuren.figurPfad(req.params.slug, req.params.id, path.basename(req.params.datei)));
 });
+
+app.post('/api/projekte/:slug/abgleichen', asyncRoute(async (req, res) => {
+  if (laeufe.aktiverLauf(req.params.slug)) throw new Error('Bitte warten, bis Claude fertig ist. Dann abgleichen.');
+  res.json(await gitAbgleich.abgleichen(req.params.slug));
+}));
 
 app.post('/api/projekte/:slug/laeufe', asyncRoute(async (req, res) => {
   const { art, modus, wunsch } = req.body || {};

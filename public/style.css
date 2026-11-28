@@ -166,6 +166,7 @@ label > small, .lauf-start > label small { color: var(--tinte-2); font-weight: 4
 .willkommen-schritte b { color: var(--tinte); }
 
 .projektkopf { display: grid; gap: var(--s1); margin-bottom: var(--s6); }
+.kopfzeile { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
 .beschreibung:not(:focus) { border-color: transparent !important; background: transparent !important; padding-left: 0 !important; color: var(--tinte-2); }
 .beschreibung { max-width: 640px; }
 

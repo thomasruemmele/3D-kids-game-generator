@@ -90,6 +90,20 @@ vorlagen/anleitung-threejs.md   Anweisung für Schritt 4
 
 `projekte/` ist nicht im Git-Repository, damit die Zeichnungen privat bleiben.
 
+## Projekt als eigenes Git-Repo (mit der Cloud abgleichen)
+
+Ein Projekt kann ein eigenes privates Repo sein, damit du parallel hier im Generator und in Claude Code in der Cloud
+daran arbeiten kannst. Dazu liegt das Repo irgendwo auf dem Mac, und `projekte/<projekt>` ist ein symbolischer Link darauf:
+
+```
+ln -s ~/github/hasenmaus-abenteuer projekte/hasenmaus-abenteuer
+```
+
+Sobald der Projektordner ein Git-Repo ist, zeigt der Generator oben den Knopf **Mit GitHub abgleichen**. Er hält deine
+Änderungen fest (commit), holt den neuen Stand von GitHub (rebase) und lädt alles hoch (push). Passen beide Stände nicht
+automatisch zusammen, bleibt dein Stand lokal gesichert und nichts wird überschrieben. Das Repo braucht eine `.gitignore`
+mit mindestens `.env`, `spiel/node_modules/`, `spiel/dist/`, `laeufe/` und `archiv/`.
+
 ## Sicherheit
 
 Der Agent läuft auf deinem Mac, im Ordner `projekte/<projekt>/spiel/`. Er darf dort Dateien bearbeiten und nur

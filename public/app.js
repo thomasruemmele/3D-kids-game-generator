@@ -444,6 +444,7 @@ async function route() {
   if (wechsel) {
     $('#projekt-name').textContent = projekt.name;
     document.title = `${projekt.name} · Spiele-Generator`;
+    $('#abgleichen').hidden = !projekt.git;
     $('#projekt-beschreibung').value = projekt.beschreibung || '';
     $('#engine').value = projekt.engine;
     zeigeAlles({ konzeptNeu: true });
@@ -772,6 +773,25 @@ $('#aendern').onsubmit = (ev) => {
   ev.preventDefault();
   if (!ev.target.wunsch.value.trim()) { fehler('Schreib kurz auf, was anders werden soll.'); return; }
   laufStarten('aenderung', ev.target.wunsch.value).then(() => ev.target.reset()).catch(fehler);
+};
+
+// Abgleich mit GitHub, wenn der Projektordner ein Git-Repo ist
+$('#abgleichen').onclick = async () => {
+  const knopf = $('#abgleichen');
+  knopf.disabled = true;
+  knopf.lastChild.textContent = 'Gleiche ab …';
+  try {
+    if (konzeptGeaendert) throw new Error('Bitte zuerst das Konzept speichern.');
+    const { festgehalten, geholt } = await api(`/api/projekte/${projekt.slug}/abgleichen`, { method: 'POST' });
+    const teile = [
+      festgehalten ? `${festgehalten} ${festgehalten === 1 ? 'Änderung' : 'Änderungen'} hochgeladen` : 'Nichts Neues hochzuladen',
+      geholt ? `${geholt} neue ${geholt === 1 ? 'Stand' : 'Stände'} von GitHub geholt` : 'GitHub hatte nichts Neues',
+    ];
+    melde(teile.join(' · '), 'ok');
+    await projektLaden({ konzeptNeu: geholt > 0 });
+  } catch (e) { fehler(e); }
+  knopf.disabled = false;
+  knopf.lastChild.textContent = 'Mit GitHub abgleichen';
 };
 
 $('#lauf-schliessen').onclick = () => { $('#lauf').hidden = true; };
