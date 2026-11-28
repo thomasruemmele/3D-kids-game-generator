@@ -6,17 +6,24 @@ import path from 'node:path';
 import * as projekte from './lib/projekte.js';
 import * as laeufe from './lib/laeufe.js';
 import * as runner from './lib/runner.js';
+import * as figuren from './lib/figuren.js';
+import * as nanobanana from './lib/nanobanana.js';
+import * as tripo from './lib/tripo.js';
+import fs from 'node:fs/promises';
 
 try { process.loadEnvFile('.env'); } catch { /* keine .env – ok */ }
 
 const app = express();
-const upload = multer({ dest: path.join(os.tmpdir(), 'spiele-generator-uploads'), limits: { fileSize: 50 * 1024 * 1024 } });
+const upload = multer({ dest: path.join(os.tmpdir(), 'spiele-generator-uploads'), limits: { fileSize: 50 * 1024 * 1024 }, defParamCharset: 'utf8' });
 const PORT = Number(process.env.PORT || 4321);
 // Nur auf diesem Rechner erreichbar, außer HOST wird bewusst gesetzt (z. B. 0.0.0.0 fürs Tablet im WLAN).
 const HOST = process.env.HOST || '127.0.0.1';
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static('public'));
+// PDF-Seiten im Browser in Bilder umwandeln (pdf.js) und 3D-Vorschau (model-viewer), beides lokal aus node_modules
+app.use('/vendor/pdfjs', express.static('node_modules/pdfjs-dist/build'));
+app.use('/vendor/model-viewer', express.static('node_modules/@google/model-viewer/dist'));
 
 const asyncRoute = (fn) => (req, res) => fn(req, res).catch((err) => {
   res.status(400).json({ fehler: err.message || String(err) });
@@ -27,8 +34,14 @@ app.get('/api/status', asyncRoute(async (_req, res) => {
     modell: runner.modell(),
     apiSchluessel: runner.hatApiSchluessel(),
     claudeCli: await runner.claudeCliVerfuegbar(),
+    nanoBanana: nanobanana.hatSchluessel() ? nanobanana.modell() : null,
+    tripo: tripo.hatSchluessel(),
     engines: projekte.ENGINES,
-    budget: { neu: Number(process.env.BUDGET_NEU_USD || 10), aenderung: Number(process.env.BUDGET_AENDERUNG_USD || 3) },
+    budget: {
+      konzept: Number(process.env.BUDGET_KONZEPT_USD || 3),
+      neu: Number(process.env.BUDGET_NEU_USD || 10),
+      aenderung: Number(process.env.BUDGET_AENDERUNG_USD || 3),
+    },
   });
 }));
 
@@ -71,6 +84,46 @@ app.get('/api/projekte/:slug/kontext/:datei', (req, res) => {
   res.sendFile(projekte.projektPfad(req.params.slug, 'kontext', path.basename(req.params.datei)));
 });
 
+
+// Schritt 1: ausgearbeitetes Konzept lesen/ändern
+app.get('/api/projekte/:slug/konzept', asyncRoute(async (req, res) => {
+  const text = await fs.readFile(projekte.projektPfad(req.params.slug, 'konzept', 'konzept.md'), 'utf8').catch(() => '');
+  res.json({ text });
+}));
+
+app.put('/api/projekte/:slug/konzept', asyncRoute(async (req, res) => {
+  const ordner = projekte.projektPfad(req.params.slug, 'konzept');
+  await fs.mkdir(ordner, { recursive: true });
+  await fs.writeFile(`${ordner}/konzept.md`, String(req.body?.text ?? ''));
+  res.json({ ok: true });
+}));
+
+// Schritt 2 und 3: Spielfiguren
+app.post('/api/projekte/:slug/figuren', asyncRoute(async (req, res) => {
+  res.json(await figuren.anlegen(req.params.slug, req.body || {}));
+}));
+
+app.patch('/api/projekte/:slug/figuren/:id', asyncRoute(async (req, res) => {
+  res.json(await figuren.bearbeiten(req.params.slug, req.params.id, req.body || {}));
+}));
+
+app.delete('/api/projekte/:slug/figuren/:id', asyncRoute(async (req, res) => {
+  await figuren.entfernen(req.params.slug, req.params.id);
+  res.json({ ok: true });
+}));
+
+app.post('/api/projekte/:slug/figuren/:id/bilder', asyncRoute(async (req, res) => {
+  res.json(await figuren.bilderErzeugen(req.params.slug, req.params.id, req.body || {}));
+}));
+
+app.post('/api/projekte/:slug/figuren/:id/modell', asyncRoute(async (req, res) => {
+  res.json({ taskId: await figuren.modellStarten(req.params.slug, req.params.id) });
+}));
+
+app.get('/api/projekte/:slug/figuren/:id/datei/:datei', (req, res) => {
+  res.sendFile(figuren.figurPfad(req.params.slug, req.params.id, path.basename(req.params.datei)));
+});
+
 app.post('/api/projekte/:slug/laeufe', asyncRoute(async (req, res) => {
   const { art, modus, wunsch } = req.body || {};
   res.json(await laeufe.starten({ slug: req.params.slug, art, modus, wunsch }));
@@ -101,7 +154,10 @@ app.use('/spiel/:slug/:version', (req, res, next) => {
   express.static(projekte.projektPfad(slug, 'versionen', version))(req, res, next);
 });
 
+figuren.wiederaufnehmen().catch((e) => console.error('Tripo-Aufgaben:', e.message));
+
 app.listen(PORT, HOST, () => {
   console.log(`Spiele-Generator läuft: http://localhost:${PORT}`);
   console.log(`Modell: ${runner.modell()} · API-Schlüssel ${runner.hatApiSchluessel() ? 'gefunden' : 'fehlt (nur Abo-Modus möglich)'}`);
+  console.log(`Nano Banana: ${nanobanana.hatSchluessel() ? nanobanana.modell() : 'GEMINI_API_KEY fehlt'} · Tripo: ${tripo.hatSchluessel() ? 'bereit' : 'TRIPO_API_KEY fehlt'}`);
 });

@@ -9,7 +9,9 @@ Dieser Ordner ist ein Browser-Spiel mit Vite + Three.js. Es startet als funktion
 | --- | --- |
 | `src/main.js` | Spielablauf, Kamera, Zusammenstöße, HUD, Start/Gewonnen/Verloren |
 | `src/welt.js` | `LEVEL`-Einstellungen (Tempo, Länge, Farben, Symbole) und Aufbau der Welt |
-| `src/figuren.js` | Heldin, Verfolger, Hindernisse, Sammel- und Wurfobjekte, Deko aus 3D-Grundformen |
+| `src/modelle.js` | lädt die fertigen 3D-Modelle (GLB) der Spielfiguren aus `public/modelle/`, Toon-Look, Größe normalisieren |
+| `public/modelle/figuren.json` | Übersicht der Figuren aus dem Figuren-Schritt: id, name, rolle, Modell- und Bild-Pfad |
+| `src/figuren.js` | Figuren aus 3D-Grundformen, als Fallback, wenn es für eine Figur kein Modell gibt |
 | `src/stil.js` | Toon-Material und Umrisslinien (Filzstift-Look) – für alle Figuren verwenden |
 | `src/steuerung.js` | Tastatur + große Touch-Knöpfe, `eingabe` und `gedrueckt()` |
 | `src/audio.js` | einfache Geräusche per WebAudio |
@@ -18,10 +20,13 @@ Dieser Ordner ist ein Browser-Spiel mit Vite + Three.js. Es startet als funktion
 
 ## Arbeitsschritte
 
-1. Kontext lesen: alle Dateien in `../kontext/` (Zeichnungen genau ansehen: Farben, Formen, Beschriftungen in Kinderschrift).
+1. Lesen: das ausgearbeitete Konzept `../konzept/konzept.md` (falls vorhanden die Hauptquelle), die Figuren-Bilder in `public/modelle/`
+   und die Original-Dateien in `../kontext/` (Zeichnungen genau ansehen: Farben, Formen, Beschriftungen in Kinderschrift).
 2. `NOTIZEN.md` lesen. Kurz planen (TodoWrite), was in diesem Lauf entsteht.
-3. Umsetzen: zuerst `LEVEL` in `src/welt.js` und die Figuren in `src/figuren.js` an Konzept und Zeichnungen anpassen,
-   dann Spielregeln in `src/main.js`. Lieber ein kleines, rundes Level als viele halbe.
+3. Umsetzen: zuerst `LEVEL` in `src/welt.js` an das Konzept anpassen. Figuren: Gibt es in `public/modelle/figuren.json`
+   ein Modell, dann `modelle.neu('<id>', { hoehe, drehungY })` verwenden (siehe Beispiel in `src/main.js`, die IDs dort
+   an die echten IDs anpassen). Nur für Figuren ohne Modell eigene aus Grundformen in `src/figuren.js` bauen, passend zu
+   Zeichnung und Figuren-Bild. Danach die Spielregeln in `src/main.js`. Lieber ein kleines, rundes Level als viele halbe.
 4. `npm install` (nur falls `node_modules` fehlt), dann `npm run build`.
 5. `npm run test`. Schau dir danach `test-ergebnis/screenshot.png` und `test-ergebnis/startbildschirm.png` an
    (mit dem Read-Werkzeug) und prüfe: Sieht man Heldin, Verfolger und Weg? Passen Farben zu den Zeichnungen?
@@ -38,7 +43,9 @@ Dieser Ordner ist ein Browser-Spiel mit Vite + Three.js. Es startet als funktion
   Wenn sich das Spielprinzip ändert, `distanz` sinnvoll als "Fortschritt" weiterführen.
 - Keine externen Dateien aus dem Internet laden; alles lokal, damit `dist/` offline spielbar ist.
   Bilder aus `../kontext/` dürfen nach `public/` kopiert und als Textur verwendet werden (z. B. Zeichnung als Plakat oder Sprite).
-- Nur in diesem Ordner arbeiten. `../kontext/` nur lesen.
+- Nur in diesem Ordner arbeiten. `../kontext/` und `../konzept/` nur lesen.
 - Shell: Du bist schon im Spiel-Ordner, also kein `cd`. Erlaubt sind nur einfache Befehle wie `npm …`, `npx …`, `node …`, `ls`, `cat`, `mkdir`, `cp`, `mv`
   (kein `python`, keine mit `;` verketteten Befehle). Dateien liest und änderst du mit den Read/Edit/Write-Werkzeugen.
 - `vite.config.js` mit `base: './'` nicht ändern.
+- Die GLB-Dateien in `public/modelle/` nicht verändern oder löschen (sie kommen aus dem Figuren-Schritt und werden bei jedem Lauf neu hineinkopiert).
+  Modelle haben keine Knochen/Animation: Bewegung über Position, Drehung, Hüpfen, Wackeln (siehe `mitAnimation` in `src/main.js`).

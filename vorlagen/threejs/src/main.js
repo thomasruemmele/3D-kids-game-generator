@@ -5,6 +5,7 @@ import { baueHeld, baueVerfolger, baueWurfobjekt } from './figuren.js';
 import * as steuerung from './steuerung.js';
 import { klang } from './audio.js';
 import { LEVEL, baueWelt } from './welt.js';
+import { ladeModelle } from './modelle.js';
 
 const leinwand = document.getElementById('leinwand');
 const hud = document.getElementById('hud');
@@ -26,10 +27,25 @@ Object.assign(sonne.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15,
 szene.add(sonne, sonne.target);
 
 const welt = baueWelt(szene);
-const held = baueHeld();
-const verfolger = baueVerfolger();
+// 3D-Modelle aus dem Figuren-Schritt (public/modelle/). IDs stehen in public/modelle/figuren.json.
+// glTF-Modelle schauen meist nach +z; die Figuren laufen nach -z, daher drehungY = Math.PI.
+const modelle = await ladeModelle();
+const held = mitAnimation(modelle.neu('heldin', { hoehe: 1.8, drehungY: Math.PI })) ?? baueHeld();
+const verfolger = mitAnimation(modelle.neu('verfolger', { hoehe: 2.2, drehungY: Math.PI })) ?? baueVerfolger();
 szene.add(held, verfolger);
 const knoepfe = steuerung.einrichten(document.getElementById('knoepfe'));
+
+// Einfache Bewegung für geladene Modelle (die haben keine eigene Animation)
+function mitAnimation(gruppe) {
+  if (!gruppe) return null;
+  const m = gruppe.userData.modell;
+  const y0 = m.position.y;
+  gruppe.userData.animiere = (t, tempo = 6) => {
+    m.position.y = y0 + Math.abs(Math.sin(t * tempo * 1.2)) * 0.12;
+    m.rotation.z = Math.sin(t * tempo * 0.6) * 0.06;
+  };
+  return gruppe;
+}
 
 let zustand = 'start'; // start | spielt | gewonnen | verloren
 let s; // Spielstand
