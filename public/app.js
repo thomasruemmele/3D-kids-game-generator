@@ -351,7 +351,8 @@ function zeigeModelle() {
 // ---------- 5 Spiel ----------
 
 function versionInfo(v) {
-  const kosten = v.kostenUsd != null ? `${v.modus === 'abo' ? 'Abo, Richtwert ' : 'API, '}${dollar(v.kostenUsd)}` : v.modus === 'abo' ? 'Abo' : 'API';
+  const kosten = v.modus === 'cloud' ? 'in Claude Code gebaut'
+    : v.kostenUsd != null ? `${v.modus === 'abo' ? 'Abo, Richtwert ' : 'API, '}${dollar(v.kostenUsd)}` : v.modus === 'abo' ? 'Abo' : 'API';
   return `${zeit(v.erstellt)} · ${v.art === 'neu' ? 'neu gebaut' : 'Änderung'} · ${kosten}`;
 }
 function versionWarnungen(v) {

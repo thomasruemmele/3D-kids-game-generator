@@ -65,7 +65,6 @@ Ziel ist ein Spiel, das für ein 7-jähriges Kind atemberaubend aussieht und sic
 - Der Test-Browser rendert ohne Grafikkarte: Wenn er langsam ist, ist das kein Fehler des Spiels. Effekte dürfen aber nicht zu Fehlern in der Konsole führen.
 
 ## Regeln
-## Regeln
 
 - Zielgruppe Kinder (ca. 7 Jahre): kein Lesen nötig (Symbole statt Text), große Knöpfe, freundlich, nichts Gruseliges.
 - Muss auf Tablet/Handy (Touch, Hochformat und Querformat) und am Computer (Tastatur) laufen.
@@ -74,6 +73,8 @@ Ziel ist ein Spiel, das für ein 7-jähriges Kind atemberaubend aussieht und sic
 - Keine externen Dateien aus dem Internet laden; alles lokal, damit `dist/` offline spielbar ist.
   Bilder aus `../kontext/` dürfen nach `public/` kopiert und als Textur verwendet werden (z. B. Zeichnung als Plakat oder Sprite).
 - Nur in diesem Ordner arbeiten. `../kontext/` und `../konzept/` nur lesen.
+- Steht im Konzept ein Abschnitt „Vorgaben für den Spielbau“, sind diese Punkte verbindlich und gehen eigenen Ideen vor.
+  Dort genannte Vorlagen in `../kontext/` (z. B. Code und Modelle in Unterordnern) dürfen in diesen Ordner kopiert werden.
 - Shell: Du bist schon im Spiel-Ordner, also kein `cd`. Erlaubt sind nur einfache Befehle wie `npm …`, `npx …`, `node …`, `ls`, `cat`, `mkdir`, `cp`, `mv`
   (kein `python`, keine mit `;` verketteten Befehle). Dateien liest und änderst du mit den Read/Edit/Write-Werkzeugen.
 - `vite.config.js` mit `base: './'` nicht ändern.
