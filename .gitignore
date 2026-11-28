@@ -1,0 +1,7 @@
+node_modules/
+projekte/
+.env
+vorlagen/*/node_modules/
+vorlagen/*/dist/
+vorlagen/*/test-ergebnis/
+.DS_Store

@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; font-family: system-ui, sans-serif; }
+#leinwand { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Anzeige oben: Herzen, Energie, Fortschritt – nur Symbole, kein Lesen nötig */
+#hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; gap: 16px; align-items: center; font-size: 28px; pointer-events: none; color: #fff; text-shadow: 0 2px 4px #0008; }
+#hud .fortschritt { flex: 1; height: 14px; background: #fff4; border-radius: 99px; overflow: hidden; position: relative; }
+#hud .fortschritt > i { position: absolute; inset: 0 auto 0 0; background: #ffd34d; border-radius: 99px; }
+#hud .gefahr { font-size: 32px; transition: transform .2s; }
+
+/* Große runde Knöpfe für Tablet und Handy (auch mit Maus klickbar) */
+#knoepfe { position: fixed; left: 0; right: 0; bottom: 16px; display: flex; justify-content: space-between; padding: 0 16px; pointer-events: none; }
+#knoepfe .gruppe { display: flex; gap: 14px; pointer-events: auto; }
+#knoepfe button { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; background: #0006; font-size: 38px; color: #fff; touch-action: none; }
+#knoepfe button.an { background: #fff6; transform: scale(.94); }
+#knoepfe button:disabled { opacity: .35; }
+
+#ueberlagerung { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #0007; color: #fff; font-size: 64px; }
+#ueberlagerung[hidden] { display: none; }
+#ueberlagerung button { font-size: 56px; width: 140px; height: 140px; border-radius: 50%; border: 6px solid #fff; background: #2fa84f; color: #fff; cursor: pointer; }

@@ -1,0 +1,53 @@
+:root {
+  --bg: #f6f4ef; --karte: #fff; --text: #1f1d1a; --leise: #6b665e; --rand: #e2ddd3;
+  --akzent: #2f6fde; --gut: #23824a; --warn: #b7791f; --schlecht: #c0392b;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171614; --karte: #22201d; --text: #f1ede6; --leise: #a8a196; --rand: #39352f; --akzent: #6f9ff0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--rand); flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.status { color: var(--leise); font-size: 13px; }
+main { display: grid; grid-template-columns: 260px 1fr; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; padding: 16px; } }
+nav ul { list-style: none; padding: 0; margin: 0 0 12px; }
+nav li a { display: block; padding: 6px 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+nav li a.aktiv, nav li a:hover { background: var(--karte); }
+form { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea, select { background: var(--karte); border: 1px solid var(--rand); border-radius: 8px; padding: 6px 10px; flex: 1 1 200px; min-width: 0; }
+textarea { width: 100%; resize: vertical; }
+button { background: var(--akzent); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.gross { font-size: 17px; padding: 10px 22px; }
+button.leise { background: transparent; color: var(--leise); border: 1px solid var(--rand); }
+.karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.kopf { margin-bottom: 16px; }
+.hinweis, small { color: var(--leise); font-size: 13px; }
+.zeile { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.zeile label { display: flex; flex-direction: column; gap: 4px; }
+fieldset.modus { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+fieldset.modus legend { padding: 0; margin-bottom: 4px; }
+.kontext { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kontext li { border: 1px solid var(--rand); border-radius: 8px; padding: 8px; font-size: 13px; position: relative; overflow-wrap: anywhere; }
+.kontext img { width: 100%; height: 100px; object-fit: contain; display: block; margin-bottom: 4px; }
+.kontext .weg { position: absolute; top: 4px; right: 4px; padding: 0 7px; background: var(--schlecht); }
+.protokoll { margin: 8px 0 0; padding-left: 0; list-style: none; max-height: 420px; overflow: auto; font-size: 13px; }
+.protokoll li { padding: 3px 0; border-bottom: 1px dashed var(--rand); white-space: pre-wrap; overflow-wrap: anywhere; }
+.protokoll .werkzeug { color: var(--leise); font-family: ui-monospace, monospace; font-size: 12px; }
+.protokoll .warnung { color: var(--warn); }
+.protokoll .fehler { color: var(--schlecht); font-weight: 600; }
+.protokoll .version, .protokoll .ergebnis { color: var(--gut); font-weight: 600; }
+.pille { font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--rand); }
+.versionen { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.versionen li { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: start; }
+@media (max-width: 500px) { .versionen li { grid-template-columns: 1fr; } }
+.versionen img { width: 100%; border-radius: 8px; border: 1px solid var(--rand); }
+.versionen a.spielen { display: inline-block; background: var(--gut); color: #fff; padding: 4px 12px; border-radius: 8px; text-decoration: none; margin-right: 8px; }
+input[type=radio] { flex: none; width: auto; margin: 0; }
+.zeile select { flex: none; min-width: 200px; }
+fieldset.modus label { flex-direction: row; align-items: center; gap: 8px; }

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spiele-Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Spiele-Generator</h1>
+    <div id="status" class="status">Lade …</div>
+  </header>
+
+  <main>
+    <nav id="seitenleiste">
+      <h2>Projekte</h2>
+      <ul id="projektliste"></ul>
+      <form id="neues-projekt">
+        <input name="name" placeholder="Neues Projekt, z. B. Hasenmaus-Abenteuer" required>
+        <button>Anlegen</button>
+      </form>
+    </nav>
+
+    <section id="projekt" hidden>
+      <div class="kopf">
+        <h2 id="projekt-name"></h2>
+        <textarea id="projekt-beschreibung" rows="2" placeholder="Kurzbeschreibung, z. B. 3D-Jump-and-Run für Kinder ab 7"></textarea>
+      </div>
+
+      <div class="karte">
+        <h3>1. Kontext</h3>
+        <p class="hinweis">Spielkonzept (Text, Markdown oder PDF) und eingescannte Zeichnungen (JPG, PNG, PDF). Schreib optional dazu, was eine Zeichnung zeigt.</p>
+        <ul id="kontextliste" class="kontext"></ul>
+        <form id="upload">
+          <input type="file" name="dateien" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md">
+          <input name="beschriftung" placeholder="Was zeigt das? (z. B. Seepferdchen) – optional">
+          <button>Hochladen</button>
+        </form>
+      </div>
+
+      <div class="karte">
+        <h3>2. Engine und Bezahlweg</h3>
+        <div class="zeile">
+          <label>Engine
+            <select id="engine"></select>
+          </label>
+          <fieldset class="modus">
+            <legend>Spiel erstellen über</legend>
+            <label><input type="radio" name="modus" value="api" checked> API-Guthaben <small id="hinweis-api"></small></label>
+            <label><input type="radio" name="modus" value="abo"> Claude-Abo <small id="hinweis-abo"></small></label>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3>3. Spiel bauen oder ändern</h3>
+        <button id="neu-bauen" class="gross">Spiel bauen</button>
+        <form id="aendern">
+          <textarea name="wunsch" rows="3" placeholder="Was soll anders werden? z. B. „Der Hai ist zu schnell“ oder „Füge Quallen zum Werfen hinzu“"></textarea>
+          <button>Änderung umsetzen</button>
+        </form>
+      </div>
+
+      <div class="karte" id="lauf-karte" hidden>
+        <h3>Live-Protokoll <span id="lauf-status" class="pille"></span></h3>
+        <button id="abbrechen" class="leise">Abbrechen</button>
+        <ol id="protokoll" class="protokoll"></ol>
+      </div>
+
+      <div class="karte">
+        <h3>Versionen</h3>
+        <ul id="versionen" class="versionen"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
