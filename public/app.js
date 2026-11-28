@@ -216,7 +216,7 @@ async function zeigeKonzept({ neuLaden = false } = {}) {
     weiter: k ? { id: 'figuren', text: 'Weiter zu den Figuren' } : null,
   });
   if (!k) return;
-  $('#konzept-info').textContent = `Ausgearbeitet am ${zeit(k.aktualisiert)} über ${k.modus === 'abo' ? 'das Abo' : 'API-Guthaben'}`
+  $('#konzept-info').textContent = k.modus === 'uebernommen' ? `Übernommen am ${zeit(k.aktualisiert)}${k.herkunft ? ` aus ${k.herkunft}` : ''}` : `Ausgearbeitet am ${zeit(k.aktualisiert)} über ${k.modus === 'abo' ? 'das Abo' : 'API-Guthaben'}`
     + `${k.kostenUsd != null ? `, ${k.modus === 'abo' ? 'Richtwert ' : ''}${dollar(k.kostenUsd)}` : ''}`;
   if (konzeptGeaendert && !neuLaden) return;
   const { text } = await api(`/api/projekte/${projekt.slug}/konzept`);
