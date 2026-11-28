@@ -4,109 +4,194 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spiele-Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a44'/%3E%3Cpath d='M9 22l5-12 4 8 2-4 3 8z' fill='%23f0a35e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/figtree/wght.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="/vendor/model-viewer/model-viewer.min.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Spiele-Generator</h1>
-    <div id="status" class="status">Lade …</div>
-  </header>
-
-  <main>
-    <nav id="seitenleiste">
-      <h2>Projekte</h2>
-      <ul id="projektliste"></ul>
-      <form id="neues-projekt">
-        <input name="name" placeholder="Neues Projekt, z. B. Hasenmaus-Abenteuer" required>
-        <button>Anlegen</button>
+  <div class="app">
+    <aside class="rail">
+      <a class="marke" href="#">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".12"/><path d="M8 23l5.5-13 4.5 8.5 2.2-4.2L24 23z" fill="#f0a35e"/><circle cx="22" cy="9.5" r="2.5" fill="#f0a35e"/></svg>
+        <span>Spiele-Generator</span>
+      </a>
+      <nav aria-label="Projekte">
+        <p class="rail-titel">Projekte</p>
+        <ul id="projektliste" class="projektliste"></ul>
+      </nav>
+      <form id="neues-projekt" class="neues-projekt">
+        <label class="unsichtbar" for="neuer-name">Neues Projekt</label>
+        <input id="neuer-name" name="name" placeholder="Neues Projekt" required autocomplete="off">
+        <button class="knopf-rail" aria-label="Projekt anlegen" data-ikon="plus"></button>
       </form>
-    </nav>
+      <div class="dienste" id="dienste" aria-label="Verbindungen"></div>
+    </aside>
 
-    <section id="projekt" hidden>
-      <div class="kopf">
-        <h2 id="projekt-name"></h2>
-        <textarea id="projekt-beschreibung" rows="2" placeholder="Kurzbeschreibung, z. B. 3D-Jump-and-Run für Kinder ab 7"></textarea>
-      </div>
+    <main class="inhalt">
+      <section id="willkommen" class="willkommen">
+        <h1>Aus Zeichnungen wird ein Spiel</h1>
+        <p>Leg links ein Projekt an. Danach führt dich die Bauanleitung in fünf Schritten vom Material bis zum fertigen Spiel.</p>
+        <ol class="willkommen-schritte">
+          <li><b>Material</b> Konzept, Zeichnungen und Fotos hochladen</li>
+          <li><b>Konzept</b> Claude arbeitet die Spielidee aus</li>
+          <li><b>Figuren</b> Nano Banana zeichnet die Figuren neu</li>
+          <li><b>3D</b> Tripo macht daraus 3D-Modelle</li>
+          <li><b>Spiel</b> Claude programmiert das Spiel</li>
+        </ol>
+      </section>
 
-      <ol class="schritte" id="schritte"></ol>
+      <section id="projekt" hidden>
+        <header class="projektkopf">
+          <h1 id="projekt-name"></h1>
+          <label class="unsichtbar" for="projekt-beschreibung">Kurzbeschreibung</label>
+          <input id="projekt-beschreibung" class="beschreibung" placeholder="Kurzbeschreibung hinzufügen, z. B. 3D-Jump-and-Run für Kinder ab 7" autocomplete="off">
+        </header>
 
-      <div class="karte">
-        <h3>Material</h3>
-        <p class="hinweis">Spielkonzept (Text, Markdown oder PDF), eingescannte Zeichnungen und Fotos (JPG, PNG, PDF). PDF-Seiten werden zusätzlich als Bilder abgelegt, damit Nano Banana sie sehen kann.</p>
-        <ul id="kontextliste" class="kontext"></ul>
-        <form id="upload">
-          <input type="file" name="dateien" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md">
-          <input name="beschriftung" placeholder="Was zeigt das? (z. B. Seepferdchen) – optional">
-          <button>Hochladen</button>
-        </form>
-        <div class="zeile abstand">
-          <fieldset class="modus">
-            <legend>Claude arbeitet über</legend>
-            <label><input type="radio" name="modus" value="api" checked> API-Guthaben <small id="hinweis-api"></small></label>
-            <label><input type="radio" name="modus" value="abo"> Claude-Abo <small id="hinweis-abo"></small></label>
-          </fieldset>
-        </div>
-      </div>
+        <nav class="anleitung" aria-label="Bauanleitung">
+          <ol id="schritte" role="tablist"></ol>
+        </nav>
 
-      <div class="karte" id="karte-konzept">
-        <h3><span class="nr">1</span> Spielkonzept ausarbeiten</h3>
-        <p class="hinweis">Claude liest Konzept und Zeichnungen und schreibt ein ausgearbeitetes Konzept mit einer Liste der Spielfiguren. Du kannst es danach hier ändern.</p>
-        <form id="konzept-lauf">
-          <textarea name="wunsch" rows="2" placeholder="Optional: Wünsche, z. B. „Erstes Level nur unter Wasser“"></textarea>
-          <button id="konzept-starten" class="gross">Konzept ausarbeiten</button>
-        </form>
-        <div id="konzept-box" hidden>
-          <p class="hinweis" id="konzept-info"></p>
-          <textarea id="konzept-text" rows="18" spellcheck="true"></textarea>
-          <div class="zeile"><button id="konzept-speichern">Änderungen speichern</button> <small id="konzept-gespeichert"></small></div>
-        </div>
-      </div>
+        <section id="lauf" class="lauf" hidden aria-live="polite">
+          <div class="lauf-kopf">
+            <span class="lauf-zeichen" id="lauf-zeichen"></span>
+            <div class="lauf-text">
+              <b id="lauf-titel"></b>
+              <span id="lauf-aktuell" class="lauf-aktuell"></span>
+            </div>
+            <span id="lauf-dauer" class="zahl leise"></span>
+            <button id="abbrechen" class="knopf knopf-zweit" type="button">Abbrechen</button>
+            <button id="lauf-schliessen" class="knopf-icon" type="button" aria-label="Protokoll schließen" data-ikon="x" hidden></button>
+          </div>
+          <details id="lauf-details">
+            <summary>Protokoll anzeigen</summary>
+            <ol id="protokoll" class="protokoll"></ol>
+          </details>
+        </section>
 
-      <div class="karte" id="karte-figuren">
-        <h3><span class="nr">2</span> Spielfiguren: Bilder mit Nano Banana</h3>
-        <p class="hinweis">Für jede Figur: passende Zeichnungen oder Fotos anhaken, Bilder erzeugen und das schönste auswählen. Ein Bild kostet etwa 7 Cent.</p>
-        <div id="figurenliste" class="figuren"></div>
-        <form id="neue-figur">
-          <input name="name" placeholder="Weitere Figur, z. B. Garnele" required>
-          <button class="leise">Figur hinzufügen</button>
-        </form>
-      </div>
+        <!-- 1 Material -->
+        <section class="schritt" id="schritt-material" role="tabpanel" hidden>
+          <div class="schritt-haupt">
+            <h2>Material</h2>
+            <p class="einleitung">Spielkonzept als Text, Markdown oder PDF, dazu eingescannte Zeichnungen und Fotos der Figuren. PDF-Seiten legt der Generator zusätzlich als Bilder ab.</p>
+            <form id="upload" class="ablage">
+              <input type="file" id="dateien" name="dateien" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md">
+              <label for="dateien" class="ablage-feld" id="ablage-feld">
+                <span data-ikon="upload" class="ablage-ikon"></span>
+                <b id="ablage-text">Dateien hierher ziehen oder auswählen</b>
+                <small>PDF, PNG, JPG, Text · bis 50 MB pro Datei</small>
+              </label>
+              <div class="ablage-zeile">
+                <label class="unsichtbar" for="beschriftung">Was zeigen die Dateien?</label>
+                <input id="beschriftung" name="beschriftung" placeholder="Was zeigt das? z. B. Seepferdchen (optional)" autocomplete="off">
+                <button class="knopf knopf-haupt" id="hochladen" data-ikon="upload">Hochladen</button>
+              </div>
+            </form>
+            <ul id="kontextliste" class="material"></ul>
+          </div>
+          <aside class="teile" id="teile-material"></aside>
+        </section>
 
-      <div class="karte" id="karte-modelle">
-        <h3><span class="nr">3</span> 3D-Modelle mit Tripo</h3>
-        <p class="hinweis">Aus dem ausgewählten Bild entsteht ein 3D-Modell. Das dauert ein bis drei Minuten und läuft weiter, auch wenn du die Seite schließt.</p>
-        <div id="modellliste" class="modelle"></div>
-      </div>
+        <!-- 2 Konzept -->
+        <section class="schritt" id="schritt-konzept" role="tabpanel" hidden>
+          <div class="schritt-haupt">
+            <h2>Spielkonzept</h2>
+            <p class="einleitung">Claude liest dein Material, arbeitet daraus Geschichte, Level und Regeln aus und legt die Liste der Spielfiguren an. Danach kannst du alles hier ändern.</p>
+            <form id="konzept-lauf" class="lauf-start">
+              <label for="konzept-wunsch">Wünsche an Claude <small>optional</small></label>
+              <textarea id="konzept-wunsch" name="wunsch" rows="2" placeholder="z. B. Erstes Level nur unter Wasser, der Hai soll lustig sein"></textarea>
+              <div class="lauf-start-zeile">
+                <div class="modus" data-modus-gruppe></div>
+                <button id="konzept-starten" class="knopf knopf-haupt" data-ikon="sparkle">Konzept ausarbeiten</button>
+              </div>
+            </form>
+            <div id="konzept-box" class="konzept" hidden>
+              <div class="konzept-kopf">
+                <h3>konzept.md</h3>
+                <small id="konzept-info" class="leise"></small>
+              </div>
+              <label class="unsichtbar" for="konzept-text">Konzept bearbeiten</label>
+              <textarea id="konzept-text" rows="22" spellcheck="true"></textarea>
+              <div class="konzept-fuss">
+                <small id="konzept-gespeichert" class="leise"></small>
+                <button id="konzept-speichern" class="knopf knopf-zweit" type="button" data-ikon="check">Speichern</button>
+              </div>
+            </div>
+          </div>
+          <aside class="teile" id="teile-konzept"></aside>
+        </section>
 
-      <div class="karte">
-        <h3><span class="nr">4</span> Spiel programmieren</h3>
-        <p class="hinweis">Claude baut das Spiel aus Konzept und 3D-Modellen. Figuren ohne Modell baut Claude aus einfachen Formen.</p>
-        <div class="zeile">
-          <label>Engine
-            <select id="engine"></select>
-          </label>
-        </div>
-        <button id="neu-bauen" class="gross">Spiel bauen</button>
-        <form id="aendern">
-          <textarea name="wunsch" rows="3" placeholder="Was soll anders werden? z. B. „Der Hai ist zu schnell“ oder „Füge Quallen zum Werfen hinzu“"></textarea>
-          <button>Änderung umsetzen</button>
-        </form>
-      </div>
+        <!-- 3 Figuren -->
+        <section class="schritt schritt-breit" id="schritt-figuren" role="tabpanel" hidden>
+          <div class="schritt-haupt">
+            <div class="titelzeile">
+              <div>
+                <h2>Spielfiguren</h2>
+                <p class="einleitung">Wähle pro Figur die passenden Zeichnungen, lass Nano Banana Bilder erzeugen und klick das schönste an. Ein Bild kostet etwa 7 Cent.</p>
+              </div>
+            </div>
+            <div class="figuren-layout">
+              <div class="figuren-spalte">
+                <ul id="figurenliste" class="figurenliste" role="listbox" aria-label="Spielfiguren"></ul>
+                <form id="neue-figur" class="neue-figur">
+                  <label class="unsichtbar" for="neue-figur-name">Weitere Figur</label>
+                  <input id="neue-figur-name" name="name" placeholder="Weitere Figur" required autocomplete="off">
+                  <button class="knopf-icon" aria-label="Figur hinzufügen" data-ikon="plus"></button>
+                </form>
+              </div>
+              <div id="figur-detail" class="figur-detail"></div>
+            </div>
+          </div>
+        </section>
 
-      <div class="karte" id="lauf-karte" hidden>
-        <h3>Live-Protokoll <span id="lauf-status" class="pille"></span></h3>
-        <button id="abbrechen" class="leise">Abbrechen</button>
-        <ol id="protokoll" class="protokoll"></ol>
-      </div>
+        <!-- 4 3D-Modelle -->
+        <section class="schritt schritt-breit" id="schritt-modelle" role="tabpanel" hidden>
+          <div class="schritt-haupt">
+            <div class="titelzeile">
+              <div>
+                <h2>3D-Modelle</h2>
+                <p class="einleitung">Tripo baut aus dem gewählten Bild jeder Figur ein 3D-Modell. Das dauert ein bis drei Minuten und läuft weiter, auch wenn du die Seite schließt.</p>
+              </div>
+              <button id="alle-modelle" class="knopf knopf-zweit" type="button" data-ikon="wuerfel" hidden>Alle fehlenden erzeugen</button>
+            </div>
+            <div id="modellliste" class="modelle"></div>
+          </div>
+        </section>
 
-      <div class="karte">
-        <h3>Versionen</h3>
-        <ul id="versionen" class="versionen"></ul>
-      </div>
-    </section>
-  </main>
-
+        <!-- 5 Spiel -->
+        <section class="schritt" id="schritt-spiel" role="tabpanel" hidden>
+          <div class="schritt-haupt">
+            <h2>Spiel</h2>
+            <p class="einleitung">Claude programmiert das Spiel aus Konzept und 3D-Modellen und testet es im Browser. Figuren ohne Modell baut Claude aus einfachen Formen.</p>
+            <div id="aktuelle-version"></div>
+            <form id="aendern" class="lauf-start" hidden>
+              <label for="aenderung-wunsch">Was soll anders werden?</label>
+              <textarea id="aenderung-wunsch" name="wunsch" rows="3" placeholder="z. B. Der Hai ist zu schnell. Füge Quallen zum Werfen hinzu."></textarea>
+              <div class="lauf-start-zeile">
+                <div class="modus" data-modus-gruppe></div>
+                <button class="knopf knopf-haupt" data-ikon="sparkle">Änderung umsetzen</button>
+              </div>
+            </form>
+            <div class="lauf-start" id="neu-bauen-box">
+              <div class="lauf-start-zeile">
+                <label class="engine">Engine
+                  <select id="engine"></select>
+                </label>
+                <div class="modus" data-modus-gruppe></div>
+                <button id="neu-bauen" class="knopf knopf-haupt" type="button" data-ikon="play">Spiel bauen</button>
+              </div>
+            </div>
+            <div id="versionen-box" hidden>
+              <h3>Frühere Versionen</h3>
+              <ul id="versionen" class="versionen"></ul>
+            </div>
+          </div>
+          <aside class="teile" id="teile-spiel"></aside>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="meldungen" class="meldungen" aria-live="assertive"></div>
   <script src="app.js" type="module"></script>
 </body>
 </html>

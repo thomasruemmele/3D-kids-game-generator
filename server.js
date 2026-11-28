@@ -24,6 +24,7 @@ app.use(express.static('public'));
 // PDF-Seiten im Browser in Bilder umwandeln (pdf.js) und 3D-Vorschau (model-viewer), beides lokal aus node_modules
 app.use('/vendor/pdfjs', express.static('node_modules/pdfjs-dist/build'));
 app.use('/vendor/model-viewer', express.static('node_modules/@google/model-viewer/dist'));
+app.use('/vendor/figtree', express.static('node_modules/@fontsource-variable/figtree'));
 
 const asyncRoute = (fn) => (req, res) => fn(req, res).catch((err) => {
   res.status(400).json({ fehler: err.message || String(err) });

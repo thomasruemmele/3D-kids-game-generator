@@ -17,6 +17,7 @@
   "homepage": "https://github.com/thomasruemmele/spiele-generator#readme",
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "@fontsource-variable/figtree": "^5.3.0",
     "@google/model-viewer": "^4.4.0",
     "express": "^5.3.0",
     "multer": "^2.5.0",
