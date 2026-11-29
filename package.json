@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "vorlage:test": "cd vorlagen/threejs && npm install && npm run build && npm run test"
+    "vorlage:test": "cd vorlagen/threejs && npm install && npm run build && npm run test",
+    "zugang": "node zugang-pruefen.mjs"
   },
   "repository": {
     "type": "git",

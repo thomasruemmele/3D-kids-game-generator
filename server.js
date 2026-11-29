@@ -1,4 +1,5 @@
 // Spiele-Generator – lokaler Server. Start: npm start, dann http://localhost:4321 öffnen.
+import { ueberschrieben, schluesselHinweis } from './lib/umgebung.js'; // zuerst: lädt .env
 import express from 'express';
 import multer from 'multer';
 import os from 'node:os';
@@ -14,7 +15,6 @@ import * as modellwege from './lib/modellwege.js';
 import * as gitAbgleich from './lib/git.js';
 import fs from 'node:fs/promises';
 
-try { process.loadEnvFile('.env'); } catch { /* keine .env – ok */ }
 
 const app = express();
 const upload = multer({ dest: path.join(os.tmpdir(), 'spiele-generator-uploads'), limits: { fileSize: 50 * 1024 * 1024 }, defParamCharset: 'utf8' });
@@ -190,7 +190,10 @@ figuren.wiederaufnehmen().catch((e) => console.error('Tripo-Aufgaben:', e.messag
 
 app.listen(PORT, HOST, () => {
   console.log(`Spiele-Generator läuft: http://localhost:${PORT}`);
-  console.log(`Modell: ${runner.modell()} · API-Schlüssel ${runner.hatApiSchluessel() ? 'gefunden' : 'fehlt (nur Abo-Modus möglich)'}`);
+  console.log(`Modell: ${runner.modell()} · API-Schlüssel ${runner.hatApiSchluessel() ? `gefunden (${schluesselHinweis()})` : 'fehlt (nur Abo-Modus möglich)'}`);
+  if (ueberschrieben.length) console.log(`Hinweis: ${ueberschrieben.join(', ')} war auch im Terminal gesetzt, mit anderem Wert. Der Generator nimmt den Wert aus .env.`);
+  const fremd = runner.UMLEITUNGEN.filter((n) => process.env[n]);
+  if (fremd.length) console.log(`Hinweis: ${fremd.join(', ')} ist im Terminal gesetzt. Im API-Modus wird das ignoriert, damit über den API-Schlüssel abgerechnet wird.`);
   const bereit = (liste) => liste.filter((w) => !w.fehlt).map((w) => w.name).join(', ');
   console.log(`Bild-Wege: ${bereit(bildwege.uebersicht())}`);
   console.log(`3D-Wege: ${bereit(modellwege.uebersicht())}${modellwege.blenderBefehl() ? ' · Blender gefunden' : ''}`);

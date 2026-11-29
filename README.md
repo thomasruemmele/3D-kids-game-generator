@@ -29,6 +29,11 @@ Das gilt für Schritt 1 und 4. Schritt 2 und 3 laufen über eigene Konten:
 Fehlt ein Schlüssel, ist der passende Knopf ausgegraut. Figuren ohne 3D-Modell baut Claude im Spiel aus einfachen Formen.
 
 In beiden Modi arbeitet derselbe Agent mit denselben Anweisungen. Der Generator schaltet nur um, wie er sich anmeldet.
+
+Worüber wirklich abgerechnet wird, steht am Anfang jedes Laufs im Protokoll („Abrechnung über API-Schlüssel …abcd“).
+Die vier Zeichen findest du in der Claude Console unter API Keys wieder; die Kosten stehen unter Usage/Cost bei der
+Organisation und dem Workspace dieses Schlüssels. Prüfen ohne zu bauen: `npm run zugang`.
+Werte aus `.env` haben Vorrang vor Variablen aus dem Terminal (z. B. einem anderen `ANTHROPIC_API_KEY` in `~/.zshrc`).
 Hinweis: Anthropic hat angekündigt, dass `claude -p` künftig standardmäßig ohne Abo-Login läuft. Falls der Abo-Modus dann nicht mehr geht, sag Bescheid. Das lässt sich anpassen.
 
 ## Einrichten (einmalig)
