@@ -9,6 +9,8 @@ import * as runner from './lib/runner.js';
 import * as figuren from './lib/figuren.js';
 import * as nanobanana from './lib/nanobanana.js';
 import * as tripo from './lib/tripo.js';
+import * as bildwege from './lib/bildwege.js';
+import * as modellwege from './lib/modellwege.js';
 import * as gitAbgleich from './lib/git.js';
 import fs from 'node:fs/promises';
 
@@ -38,6 +40,8 @@ app.get('/api/status', asyncRoute(async (_req, res) => {
     claudeCli: await runner.claudeCliVerfuegbar(),
     nanoBanana: nanobanana.hatSchluessel() ? nanobanana.modell() : null,
     tripo: tripo.hatSchluessel(),
+    bildwege: bildwege.uebersicht(),
+    modellwege: modellwege.uebersicht(),
     engines: projekte.ENGINES,
     budget: {
       konzept: Number(process.env.BUDGET_KONZEPT_USD || 3),
@@ -118,8 +122,29 @@ app.post('/api/projekte/:slug/figuren/:id/bilder', asyncRoute(async (req, res) =
   res.json(await figuren.bilderErzeugen(req.params.slug, req.params.id, req.body || {}));
 }));
 
+app.post('/api/projekte/:slug/figuren/:id/bilder/hochladen', upload.single('bild'), asyncRoute(async (req, res) => {
+  if (!req.file) throw new Error('Kein Bild bekommen.');
+  res.json(await figuren.bildHochladen(req.params.slug, req.params.id, req.file));
+}));
+
+app.get('/api/projekte/:slug/figuren/:id/auftrag', asyncRoute(async (req, res) => {
+  res.json(await figuren.bildAuftrag(req.params.slug, req.params.id));
+}));
+
+// Schritt 3: { weg, optionen, modus, wunsch } – "code" startet Claude als Lauf, die anderen einen Dienst
 app.post('/api/projekte/:slug/figuren/:id/modell', asyncRoute(async (req, res) => {
-  res.json({ taskId: await figuren.modellStarten(req.params.slug, req.params.id) });
+  const { weg, optionen, modus, wunsch } = req.body || {};
+  if (weg === 'code') {
+    const lauf = await laeufe.starten({ slug: req.params.slug, art: 'modell', modus, wunsch, figur: req.params.id, optionen });
+    return res.json({ lauf });
+  }
+  res.json({ taskId: await figuren.modellStarten(req.params.slug, req.params.id, { weg, optionen }) });
+}));
+
+app.post('/api/projekte/:slug/figuren/:id/modell/hochladen', upload.single('modell'), asyncRoute(async (req, res) => {
+  if (!req.file) throw new Error('Keine Datei bekommen.');
+  await figuren.modellHochladen(req.params.slug, req.params.id, req.file);
+  res.json({ ok: true });
 }));
 
 app.get('/api/projekte/:slug/figuren/:id/datei/:datei', (req, res) => {
@@ -166,5 +191,7 @@ figuren.wiederaufnehmen().catch((e) => console.error('Tripo-Aufgaben:', e.messag
 app.listen(PORT, HOST, () => {
   console.log(`Spiele-Generator läuft: http://localhost:${PORT}`);
   console.log(`Modell: ${runner.modell()} · API-Schlüssel ${runner.hatApiSchluessel() ? 'gefunden' : 'fehlt (nur Abo-Modus möglich)'}`);
-  console.log(`Nano Banana: ${nanobanana.hatSchluessel() ? nanobanana.modell() : 'GEMINI_API_KEY fehlt'} · Tripo: ${tripo.hatSchluessel() ? 'bereit' : 'TRIPO_API_KEY fehlt'}`);
+  const bereit = (liste) => liste.filter((w) => !w.fehlt).map((w) => w.name).join(', ');
+  console.log(`Bild-Wege: ${bereit(bildwege.uebersicht())}`);
+  console.log(`3D-Wege: ${bereit(modellwege.uebersicht())}${modellwege.blenderBefehl() ? ' · Blender gefunden' : ''}`);
 });

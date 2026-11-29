@@ -484,3 +484,17 @@ label > small, .lauf-start > label small { color: var(--tinte-2); font-weight: 4
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Auswahl der Bild- und 3D-Wege */
+.weg-wahl { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: end; padding: var(--s3) var(--s4); border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche-2); }
+.weg-wahl-breit { grid-column: 1 / -1; }
+.wahl { display: grid; gap: 2px; font-size: .8125rem; font-weight: 600; color: var(--tinte-2); }
+.wahl select { min-width: 12rem; max-width: 100%; color: var(--tinte); font-weight: 500; }
+.weg-info { flex-basis: 100%; margin: 0; font-size: .875rem; color: var(--tinte-2); display: flex; flex-wrap: wrap; gap: 2px var(--s2); align-items: baseline; }
+.weg-info .warn { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 600; }
+.weg-info .warn .ikon { width: 14px; height: 14px; }
+.weg-wahl .modus { margin-left: auto; }
+.datei-knopf { cursor: pointer; }
+.datei-knopf:focus-within { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.bild-weg { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: rgb(255 255 255 / .9); color: #1c2233; box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
+.baut-info small { color: var(--tinte-2); }

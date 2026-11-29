@@ -20,7 +20,7 @@ const SCHRITTE = [
   { id: 'modelle', name: '3D-Modelle', ikon: 'wuerfel' },
   { id: 'spiel', name: 'Spiel', ikon: 'spiel' },
 ];
-const ARTEN = { konzept: 'Claude arbeitet das Konzept aus', neu: 'Claude baut das Spiel', aenderung: 'Claude setzt deine Änderung um' };
+const ARTEN = { konzept: 'Claude arbeitet das Konzept aus', neu: 'Claude baut das Spiel', aenderung: 'Claude setzt deine Änderung um', modell: 'Claude modelliert per Code' };
 
 // ---------- Hilfen ----------
 
@@ -104,6 +104,78 @@ document.addEventListener('change', (ev) => {
   modusGruppen();
 });
 
+// ---------- Wege für Bilder und 3D-Modelle (Auswahl bleibt im Browser gespeichert) ----------
+
+function merken(name, wert) { try { localStorage.setItem(name, JSON.stringify(wert)); } catch { /* egal */ } }
+function erinnern(name, ersatz) { try { const w = JSON.parse(localStorage.getItem(name)); return w ?? ersatz; } catch { return ersatz; } }
+const wahl = {
+  bildWeg: erinnern('bildWeg', 'nanobanana'),
+  bildModell: erinnern('bildModell', {}),       // pro Weg
+  modellWeg: erinnern('modellWeg', 'tripo'),
+  modellOptionen: erinnern('modellOptionen', {}), // pro Weg: { option: wert }
+};
+const bildWege = () => status?.bildwege || [];
+const modellWege = () => status?.modellwege || [];
+const aktuellerBildWeg = () => bildWege().find((w) => w.id === wahl.bildWeg) || bildWege()[0];
+const aktuellerModellWeg = () => modellWege().find((w) => w.id === wahl.modellWeg) || modellWege()[0];
+const wegName = (id) => modellWege().find((w) => w.id === id)?.kurz || (id ? id : 'Tripo');
+function modellOptionenFuer(w) {
+  const gespeichert = wahl.modellOptionen[w.id] || {};
+  return Object.fromEntries(w.optionen.map((o) => [o.id, o.werte.some((x) => x.id === gespeichert[o.id]) ? gespeichert[o.id] : o.standard]));
+}
+
+function auswahlFeld({ name, wert, optionen, beschriftung, deaktiviert = false }) {
+  return `<label class="wahl"><span>${esc(beschriftung)}</span><select data-wahl="${name}" ${deaktiviert ? 'disabled' : ''}>${optionen.map((o) =>
+    `<option value="${esc(o.id)}" ${o.id === wert ? 'selected' : ''} ${o.aus ? 'disabled' : ''}>${esc(o.name)}${o.zusatz ? ` – ${esc(o.zusatz)}` : ''}</option>`).join('')}</select></label>`;
+}
+
+function bildWegWahl(arbeitet) {
+  const w = aktuellerBildWeg();
+  if (!w) return '';
+  const modell = w.modelle.length ? (wahl.bildModell[w.id] && w.modelle.some((m) => m.id === wahl.bildModell[w.id]) ? wahl.bildModell[w.id] : w.standardModell) : null;
+  return `<div class="weg-wahl">
+    ${auswahlFeld({ name: 'bildweg', wert: w.id, beschriftung: 'Bild-Weg', deaktiviert: arbeitet, optionen: bildWege().map((x) => ({ id: x.id, name: x.name, zusatz: x.fehlt ? 'Schlüssel fehlt' : '' })) })}
+    ${w.modelle.length ? auswahlFeld({ name: 'bildmodell', wert: modell, beschriftung: 'Modell', deaktiviert: arbeitet, optionen: w.modelle }) : ''}
+    <p class="weg-info"><span>${esc(w.beschreibung)}</span> <small class="leise">${esc(w.kosten)}</small>${w.fehlt ? ` <small class="warn">${ikon('warnung')}${esc(w.fehlt)}</small>` : ''}</p>
+  </div>`;
+}
+
+function modellWegWahl() {
+  const w = aktuellerModellWeg();
+  if (!w) return '';
+  const o = modellOptionenFuer(w);
+  return `<div class="weg-wahl weg-wahl-breit">
+    ${auswahlFeld({ name: 'modellweg', wert: w.id, beschriftung: '3D-Weg', optionen: modellWege().map((x) => ({ id: x.id, name: x.name, zusatz: x.fehlt ? 'Schlüssel fehlt' : '' })) })}
+    ${w.optionen.map((opt) => auswahlFeld({ name: `modelloption:${opt.id}`, wert: o[opt.id], beschriftung: opt.name, optionen: opt.werte })).join('')}
+    ${w.art === 'agent' ? '<div class="modus" data-modus-gruppe></div>' : ''}
+    <p class="weg-info"><span>${esc(w.beschreibung)}</span> <small class="leise">${esc(w.kosten)}</small>${w.fehlt ? ` <small class="warn">${ikon('warnung')}${esc(w.fehlt)}</small>` : ''}${w.id === 'code' && !w.blender ? ' <small class="leise">Blender nicht gefunden, Claude nimmt Python.</small>' : ''}</p>
+  </div>`;
+}
+
+document.addEventListener('change', (ev) => {
+  const el = ev.target.closest('[data-wahl]');
+  if (!el) return;
+  const [art, opt] = el.dataset.wahl.split(':');
+  if (art === 'bildweg') { wahl.bildWeg = el.value; merken('bildWeg', wahl.bildWeg); }
+  if (art === 'bildmodell') { wahl.bildModell[wahl.bildWeg] = el.value; merken('bildModell', wahl.bildModell); }
+  if (art === 'modellweg') { wahl.modellWeg = el.value; merken('modellWeg', wahl.modellWeg); }
+  if (art === 'modelloption') {
+    const w = aktuellerModellWeg();
+    wahl.modellOptionen[w.id] = { ...(wahl.modellOptionen[w.id] || {}), [opt]: el.value };
+    merken('modellOptionen', wahl.modellOptionen);
+  }
+  if (art.startsWith('bild')) zeigeFigurDetail(); else { zeigeModelle(); modusGruppen(); ikonenEinsetzen(); }
+});
+
+async function dateiSenden(url, feld, datei) {
+  const form = new FormData();
+  form.append(feld, datei, datei.name);
+  const res = await fetch(url, { method: 'POST', body: form });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.fehler || `HTTP ${res.status}`);
+  return json;
+}
+
 // ---------- Status und Projektliste ----------
 
 async function statusLaden() {
@@ -111,11 +183,11 @@ async function statusLaden() {
   const dienste = [
     ['Claude über API', status.apiSchluessel, 'ANTHROPIC_API_KEY fehlt'],
     ['Claude-Abo', status.claudeCli, 'Claude Code nicht gefunden'],
-    ['Nano Banana', status.nanoBanana, 'GEMINI_API_KEY fehlt'],
-    ['Tripo', status.tripo, 'TRIPO_API_KEY fehlt'],
+    ['Bild-Wege', status.bildwege.some((w) => !w.fehlt && !w.hochladen), 'nur Hochladen', status.bildwege.filter((w) => !w.fehlt && !w.hochladen).map((w) => w.kurz).join(', ')],
+    ['3D-Wege', status.modellwege.some((w) => !w.fehlt && w.art !== 'hochladen'), 'nur Hochladen', status.modellwege.filter((w) => !w.fehlt && w.art !== 'hochladen').map((w) => w.kurz).join(', ')],
   ];
-  $('#dienste').innerHTML = `<p class="rail-titel">Verbindungen</p><ul>${dienste.map(([n, ok, fehlt]) =>
-    `<li class="${ok ? 'an' : 'aus'}" title="${ok ? 'bereit' : esc(fehlt)}"><i></i>${esc(n)}${ok ? '' : `<small>${esc(fehlt)}</small>`}</li>`).join('')}</ul>`;
+  $('#dienste').innerHTML = `<p class="rail-titel">Verbindungen</p><ul>${dienste.map(([n, ok, fehlt, liste]) =>
+    `<li class="${ok ? 'an' : 'aus'}" title="${esc(liste || (ok ? 'bereit' : fehlt))}"><i></i>${esc(n)}${ok ? (liste ? `<small>${esc(liste)}</small>` : '') : `<small>${esc(fehlt)}</small>`}</li>`).join('')}</ul>`;
   $('#engine').innerHTML = Object.entries(status.engines)
     .map(([id, e]) => `<option value="${id}" ${e.verfuegbar ? '' : 'disabled'}>${esc(e.name)}${e.verfuegbar ? '' : ` (${esc(e.hinweis)})`}</option>`)
     .join('');
@@ -255,7 +327,8 @@ function zeigeFigurDetail() {
   const box = $('#figur-detail');
   if (!f) { box.innerHTML = ''; return; }
   const arbeitet = beschaeftigt.has(f.id);
-  const ohneSchluessel = !status?.nanoBanana;
+  const weg = aktuellerBildWeg();
+  const ohneSchluessel = Boolean(weg?.fehlt);
   const bilder = projekt.kontext.filter(istBild);
   const zeichnungen = bilder.length
     ? bilder.map((k) => {
@@ -270,9 +343,22 @@ function zeigeFigurDetail() {
     const gewaehlt = f.gewaehltesBild === b.datei;
     return `<button type="button" class="bildwahl ${gewaehlt ? 'gewaehlt' : ''}" data-aktion="waehlen" data-datei="${esc(b.datei)}" aria-pressed="${gewaehlt}">
       <img src="${figurUrl(f.id, b.datei)}" alt="Bild ${b.nummer} von ${esc(f.name)}" loading="lazy">
-      <span class="bild-marke">${gewaehlt ? `${ikon('check')} Gewählt` : 'Auswählen'}</span></button>`;
+      <span class="bild-marke">${gewaehlt ? `${ikon('check')} Gewählt` : 'Auswählen'}</span>${b.weg ? `<span class="bild-weg">${esc(bildWege().find((w) => w.id === b.weg)?.kurz || b.weg)}</span>` : ''}</button>`;
   }).join('');
-  const hinweis = ohneSchluessel ? 'GEMINI_API_KEY fehlt in .env' : !f.zeichnungen.length ? 'Erst eine Zeichnung anhaken' : '';
+  const hinweis = ohneSchluessel ? weg.fehlt : !f.zeichnungen.length && !weg?.hochladen ? 'Erst eine Zeichnung anhaken' : '';
+  const kurz = weg?.kurz || '';
+  const zeile = weg?.hochladen
+    ? `<div class="erzeugen-zeile">
+        <button type="button" class="knopf knopf-zweit" data-aktion="auftrag">${ikon('datei')}Auftrag kopieren</button>
+        <label class="knopf knopf-haupt datei-knopf">${ikon('upload')}Bild hochladen<input type="file" accept="image/png,image/jpeg,image/webp" data-aktion="bild-hochladen" hidden></label>
+        <small class="leise">In der <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini-App</a> oder in <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> den Auftrag einfügen, die angehakten Zeichnungen anhängen, das Ergebnis speichern und hier hochladen.</small>
+      </div>`
+    : `<div class="erzeugen-zeile">
+        <label class="unsichtbar" for="anzahl">Anzahl Bilder</label>
+        <select id="anzahl" ${arbeitet ? 'disabled' : ''}><option value="1">1 Bild</option><option value="2" selected>2 Bilder</option><option value="4">4 Bilder</option></select>
+        <button type="button" class="knopf knopf-haupt" data-aktion="bilder" ${arbeitet || ohneSchluessel || !f.zeichnungen.length ? 'disabled' : ''}>${ikon('sparkle')}${arbeitet ? `${esc(kurz)} zeichnet …` : f.bilder.length ? 'Weitere Bilder erzeugen' : 'Bilder erzeugen'}</button>
+        ${hinweis ? `<small class="leise">${esc(hinweis)}</small>` : ''}
+      </div>`;
 
   box.innerHTML = `<div class="detail-kopf">
       <div><h3>${esc(f.name)}</h3><p class="leise">${esc(f.rolle || 'Rolle noch offen')}</p></div>
@@ -283,20 +369,16 @@ function zeigeFigurDetail() {
       <div class="zeichnungen">${zeichnungen}</div>
     </div>
     <div class="erzeugen">
-      <div class="erzeugen-zeile">
-        <label class="unsichtbar" for="anzahl">Anzahl Bilder</label>
-        <select id="anzahl" ${arbeitet ? 'disabled' : ''}><option value="1">1 Bild</option><option value="2" selected>2 Bilder</option><option value="4">4 Bilder</option></select>
-        <button type="button" class="knopf knopf-haupt" data-aktion="bilder" ${arbeitet || ohneSchluessel || !f.zeichnungen.length ? 'disabled' : ''}>${ikon('sparkle')}${arbeitet ? 'Nano Banana zeichnet …' : f.bilder.length ? 'Weitere Bilder erzeugen' : 'Bilder erzeugen'}</button>
-        ${hinweis ? `<small class="leise">${hinweis}</small>` : ''}
-      </div>
-      <div class="bilder">${platzhalter}${ergebnisse || (arbeitet ? '' : '<p class="leer-hinweis">Hier erscheinen die Bilder von Nano Banana. Klick danach das schönste an, daraus entsteht das 3D-Modell.</p>')}</div>
+      ${bildWegWahl(arbeitet)}
+      ${zeile}
+      <div class="bilder">${platzhalter}${ergebnisse || (arbeitet ? '' : '<p class="leer-hinweis">Hier erscheinen die Bilder. Klick danach das schönste an, daraus entsteht das 3D-Modell.</p>')}</div>
     </div>
     <details class="figur-felder">
       <summary>${ikon('stift')} Beschreibung und Stil bearbeiten</summary>
       <div class="felder">
         <label>Name <input data-feld="name" value="${esc(f.name)}" autocomplete="off"></label>
         <label>Rolle im Spiel <input data-feld="rolle" value="${esc(f.rolle)}" autocomplete="off"></label>
-        <label class="breit">Aussehen <small>auf Englisch, so versteht es Nano Banana am besten</small><textarea data-feld="beschreibung" rows="4">${esc(f.beschreibung)}</textarea></label>
+        <label class="breit">Aussehen <small>auf Englisch, so verstehen es die Bildmodelle am besten</small><textarea data-feld="beschreibung" rows="4">${esc(f.beschreibung)}</textarea></label>
         <label class="breit">Stil-Wunsch <small>optional</small><input data-feld="stil" value="${esc(f.stil)}" placeholder="z. B. wie ein weiches Plüschtier, leuchtende Farben" autocomplete="off"></label>
       </div>
     </details>`;
@@ -305,30 +387,42 @@ function zeigeFigurDetail() {
 // ---------- 4 3D-Modelle ----------
 
 function zeigeModelle() {
-  const ohneSchluessel = !status?.tripo;
+  const weg = aktuellerModellWeg();
+  const ohneSchluessel = Boolean(weg?.fehlt);
   const f = figuren();
   const fehlend = f.filter((x) => x.gewaehltesBild && !['fertig', 'laeuft'].includes(x.modell?.status));
-  $('#alle-modelle').hidden = ohneSchluessel || fehlend.length < 2;
-  $('#modellliste').innerHTML = (ohneSchluessel && f.length ? '<p class="hinweis-zeile">' + ikon('warnung') + 'TRIPO_API_KEY fehlt in .env. Trag den Schlüssel ein und starte den Server neu.</p>' : '') + (f.map((x) => {
+  $('#alle-modelle').hidden = ohneSchluessel || fehlend.length < 2 || !['aufgabe', 'direkt'].includes(weg?.art);
+  const brauchtBild = weg?.brauchtBild !== false;
+  const laufAktiv = Boolean(laufInfo);
+  $('#modellliste').innerHTML = (f.length ? modellWegWahl() : '') + (f.map((x) => {
     const m = x.modell;
+    const kannStarten = (x.gewaehltesBild || !brauchtBild) && m?.status !== 'laeuft';
     const laeuft = m?.status === 'laeuft';
     let anzeige;
+    const fertigesModell = m?.status === 'fertig' ? m : m?.vorher;
+    const poster = (mm) => (mm.vorschau ? `poster="${figurUrl(x.id, typeof mm.vorschau === 'string' ? mm.vorschau : 'modell-vorschau.webp')}"` : '');
     if (m?.status === 'fertig') {
       anzeige = `<model-viewer src="${figurUrl(x.id, m.datei)}" camera-controls auto-rotate shadow-intensity="0.7" exposure="1.05" interaction-prompt="none"
-        ${m.vorschau ? `poster="${figurUrl(x.id, 'modell-vorschau.webp')}"` : ''} alt="3D-Modell von ${esc(x.name)}"></model-viewer>`;
+        ${poster(m)} alt="3D-Modell von ${esc(x.name)}"></model-viewer>`;
     } else if (laeuft) {
       const p = m.fortschritt ?? 0;
-      anzeige = `<div class="modell-flaeche baut">${x.gewaehltesBild ? `<img src="${figurUrl(x.id, x.gewaehltesBild)}" alt="">` : ''}
-        <div class="baut-info"><b>Tripo baut</b><div class="balken" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><span class="zahl">${p} %</span></div></div>`;
+      const titel = m.weg === 'code' ? 'Claude modelliert' : `${esc(wegName(m.weg))} baut`;
+      anzeige = `<div class="modell-flaeche baut">${m.ausBild ? `<img src="${figurUrl(x.id, m.ausBild)}" alt="">` : ''}
+        <div class="baut-info"><b>${titel}</b>${m.weg === 'code' ? '<small>siehe Protokoll</small>' : `<div class="balken" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><span class="zahl">${p} %</span>`}${m.hinweis && m.weg !== 'code' ? `<small>${esc(m.hinweis)}</small>` : ''}</div></div>`;
+    } else if (fertigesModell) {
+      anzeige = `<model-viewer src="${figurUrl(x.id, fertigesModell.datei)}" camera-controls auto-rotate shadow-intensity="0.7" exposure="1.05" interaction-prompt="none"
+        ${poster(fertigesModell)} alt="3D-Modell von ${esc(x.name)}"></model-viewer>`;
     } else if (x.gewaehltesBild) {
       anzeige = `<div class="modell-flaeche"><img src="${figurUrl(x.id, x.gewaehltesBild)}" alt="Gewähltes Bild von ${esc(x.name)}"></div>`;
     } else {
-      anzeige = `<div class="modell-flaeche leer"><span>${ikon('figur')}</span><a href="#${projekt.slug}/figuren" data-figur-link="${x.id}">Zuerst ein Bild wählen</a></div>`;
+      anzeige = `<div class="modell-flaeche leer"><span>${ikon('figur')}</span>${brauchtBild ? `<a href="#${projekt.slug}/figuren" data-figur-link="${x.id}">Zuerst ein Bild wählen</a>` : '<small>ohne Bild, nach Beschreibung und Zeichnungen</small>'}</div>`;
     }
-    const veraltet = m?.status === 'fertig' && x.gewaehltesBild && m.ausBild !== x.gewaehltesBild;
+    const veraltet = m?.status === 'fertig' && m.ausBild && x.gewaehltesBild && m.ausBild !== x.gewaehltesBild;
     const info = m?.status === 'fertig'
-      ? `${zeit(m.fertig)}${m.credits != null ? ` · ${m.credits} Credits` : ''}`
-      : m?.status === 'fehler' ? '' : laeuft ? 'dauert 1 bis 3 Minuten' : x.gewaehltesBild ? 'bereit' : '';
+      ? `${esc(wegName(m.weg))} · ${zeit(m.fertig)}${m.credits != null ? ` · ${m.credits} Credits` : ''}${m.kostenUsd != null ? ` · ${dollar(m.kostenUsd)}` : ''}`
+      : m?.status === 'fehler' ? (fertigesModell ? 'Das vorige Modell bleibt im Spiel.' : '')
+        : laeuft ? (m.weg === 'code' ? 'dauert 5 bis 20 Minuten' : ['hunyuan-hf', 'trellis-hf'].includes(m.weg) ? 'kann in der Warteschlange stehen' : 'dauert 1 bis 3 Minuten')
+          : x.gewaehltesBild ? 'bereit' : '';
     return `<article class="modell ${m?.status || ''}">
       ${anzeige}
       <div class="modell-text">
@@ -338,12 +432,15 @@ function zeigeModelle() {
         ${m?.status === 'fehler' ? `<small class="schlecht">${ikon('warnung')}${esc(m.fehler)}</small>` : ''}
       </div>
       <div class="modell-aktionen">
-        ${x.gewaehltesBild && !laeuft ? `<button type="button" class="knopf ${m?.status === 'fertig' ? 'knopf-zweit' : 'knopf-haupt'}" data-aktion="modell" data-id="${x.id}" ${ohneSchluessel ? 'disabled' : ''}>${ikon(m?.status === 'fertig' ? 'neu' : 'wuerfel')}${m?.status === 'fertig' ? 'Neu erzeugen' : m?.status === 'fehler' ? 'Nochmal versuchen' : '3D-Modell erzeugen'}</button>` : ''}
-        ${m?.status === 'fertig' ? `<a class="knopf-icon" href="${figurUrl(x.id, m.datei)}" download="${x.id}.glb" aria-label="GLB von ${esc(x.name)} herunterladen" title="GLB herunterladen">${ikon('download')}</a>` : ''}
+        ${weg?.art === 'hochladen' && m?.status !== 'laeuft'
+          ? `<label class="knopf ${fertigesModell ? 'knopf-zweit' : 'knopf-haupt'} datei-knopf">${ikon('upload')}GLB hochladen<input type="file" accept=".glb,model/gltf-binary" data-aktion="modell-hochladen" data-id="${x.id}" hidden></label>`
+          : kannStarten ? `<button type="button" class="knopf ${fertigesModell ? 'knopf-zweit' : 'knopf-haupt'}" data-aktion="modell" data-id="${x.id}" ${ohneSchluessel || (weg?.art === 'agent' && laufAktiv) ? 'disabled' : ''}>${ikon(fertigesModell ? 'neu' : 'wuerfel')}${fertigesModell ? 'Neu erzeugen' : m?.status === 'fehler' ? 'Nochmal versuchen' : '3D-Modell erzeugen'}</button>` : ''}
+        ${fertigesModell ? `<a class="knopf-icon" href="${figurUrl(x.id, fertigesModell.datei)}" download="${x.id}.glb" aria-label="GLB von ${esc(x.name)} herunterladen" title="GLB herunterladen">${ikon('download')}</a>` : ''}
       </div>
     </article>`;
   }).join('') || '<p class="leer-hinweis">Noch keine Figuren. Sie entstehen im Konzept-Schritt.</p>');
 
+  modusGruppen();
   clearTimeout(abfrage);
   if (f.some((x) => x.modell?.status === 'laeuft')) abfrage = setTimeout(() => projektAktualisieren().catch(() => {}), 5000);
 }
@@ -508,7 +605,7 @@ function laufVerfolgen(lauf) {
       knoepfe(false);
       const art = laufInfo.art;
       projektLaden({ konzeptNeu: art === 'konzept' }).then(() => {
-        if (e.status !== 'fehler' && e.status !== 'abgebrochen') location.hash = `${projekt.slug}/${art === 'konzept' ? 'konzept' : 'spiel'}`;
+        if (e.status !== 'fehler' && e.status !== 'abgebrochen') location.hash = `${projekt.slug}/${art === 'konzept' ? 'konzept' : art === 'modell' ? 'modelle' : 'spiel'}`;
       }).catch(fehler);
       return;
     }
@@ -686,7 +783,11 @@ $('#figur-detail').onchange = async (ev) => {
   const el = ev.target;
   const id = gewaehlteFigur;
   try {
-    if (el.dataset.feld) {
+    if (el.dataset.aktion === 'bild-hochladen' && el.files?.[0]) {
+      await dateiSenden(`/api/projekte/${projekt.slug}/figuren/${id}/bilder/hochladen`, 'bild', el.files[0]);
+      melde('Bild hochgeladen und ausgewählt.', 'ok');
+      await projektAktualisieren();
+    } else if (el.dataset.feld) {
       await figurAendern(id, { [el.dataset.feld]: el.value });
       const f = figuren().find((x) => x.id === id);
       f[el.dataset.feld] = el.value;
@@ -714,12 +815,17 @@ $('#figur-detail').onclick = async (ev) => {
       await api(`/api/projekte/${projekt.slug}/figuren/${id}`, { method: 'DELETE' });
       gewaehlteFigur = null;
       await projektAktualisieren();
+    } else if (el.dataset.aktion === 'auftrag') {
+      const { prompt } = await api(`/api/projekte/${projekt.slug}/figuren/${id}/auftrag`);
+      await navigator.clipboard.writeText(prompt).then(() => melde('Auftrag kopiert. Jetzt in der App einfügen und die Zeichnungen anhängen.', 'ok'), () => { window.prompt('Auftrag zum Kopieren:', prompt); });
     } else if (el.dataset.aktion === 'bilder') {
       const anzahl = Number($('#anzahl').value);
+      const w = aktuellerBildWeg();
+      const modell = w.modelle.length ? (wahl.bildModell[w.id] || w.standardModell) : null;
       beschaeftigt.add(id);
       zeigeFiguren();
       try {
-        const antwort = await api(`/api/projekte/${projekt.slug}/figuren/${id}/bilder`, { method: 'POST', body: JSON.stringify({ anzahl }) });
+        const antwort = await api(`/api/projekte/${projekt.slug}/figuren/${id}/bilder`, { method: 'POST', body: JSON.stringify({ anzahl, weg: w.id, modell }) });
         if (antwort.fehler?.length) fehler(`Nicht alle Bilder sind gelungen: ${antwort.fehler[0]}`);
       } finally {
         beschaeftigt.delete(id);
@@ -741,22 +847,38 @@ $('#neue-figur').onsubmit = async (ev) => {
 
 // 4 3D-Modelle
 async function modellStarten(f) {
-  await api(`/api/projekte/${projekt.slug}/figuren/${f.id}/modell`, { method: 'POST' });
+  const w = aktuellerModellWeg();
+  if (w.art === 'agent' && !modus) throw new Error('Weder API-Schlüssel noch Claude Code gefunden. Siehe README.');
+  const antwort = await api(`/api/projekte/${projekt.slug}/figuren/${f.id}/modell`, {
+    method: 'POST', body: JSON.stringify({ weg: w.id, optionen: modellOptionenFuer(w), modus }),
+  });
+  if (antwort.lauf) { laufVerfolgen(antwort.lauf); $('#lauf').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 }
+$('#modellliste').onchange = async (ev) => {
+  const el = ev.target.closest('[data-aktion=modell-hochladen]');
+  if (!el?.files?.[0]) return;
+  try {
+    await dateiSenden(`/api/projekte/${projekt.slug}/figuren/${el.dataset.id}/modell/hochladen`, 'modell', el.files[0]);
+    melde('Modell übernommen.', 'ok');
+  } catch (e) { fehler(e); }
+  await projektAktualisieren();
+};
 $('#modellliste').onclick = async (ev) => {
   const link = ev.target.closest('[data-figur-link]');
   if (link) { gewaehlteFigur = link.dataset.figurLink; return; }
   const el = ev.target.closest('[data-aktion=modell]');
   if (!el) return;
   const f = figuren().find((x) => x.id === el.dataset.id);
-  if (f.modell?.status === 'fertig' && !confirm(`Ein neues Modell für ${f.name} kostet wieder Tripo-Credits. Fortfahren?`)) return;
+  const w = aktuellerModellWeg();
+  if (f.modell?.status === 'fertig' && !/kostenlos/.test(w.kosten) && !confirm(`Ein neues Modell für ${f.name} mit ${w.name} kostet wieder (${w.kosten}). Das alte bleibt, bis das neue fertig ist. Fortfahren?`)) return;
   el.disabled = true;
   try { await modellStarten(f); } catch (e) { fehler(e); }
   await projektAktualisieren();
 };
 $('#alle-modelle').onclick = async () => {
   const fehlend = figuren().filter((x) => x.gewaehltesBild && !['fertig', 'laeuft'].includes(x.modell?.status));
-  if (!confirm(`${fehlend.length} 3D-Modelle erzeugen (${fehlend.map((x) => x.name).join(', ')})? Jedes kostet Tripo-Credits.`)) return;
+  const w = aktuellerModellWeg();
+  if (!confirm(`${fehlend.length} 3D-Modelle mit ${w.name} erzeugen (${fehlend.map((x) => x.name).join(', ')})? Kosten: ${w.kosten}.`)) return;
   for (const f of fehlend) {
     try { await modellStarten(f); } catch (e) { fehler(`${f.name}: ${e.message}`); }
   }
