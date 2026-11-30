@@ -22,6 +22,16 @@ mit eigenem Git-Repo, z. B. `~/github/hasenmaus-abenteuer`. Darin liegen Materia
 Versionen. Den Ordner kannst du mit einem Klick als privates Repo auf GitHub sichern und auch in Claude Code als eigenes
 Projekt öffnen und dort weiterbauen.
 
+## Beispiel: Hasenmaus-Abenteuer
+
+| Kinderzeichnung | Im Spiel |
+| --- | --- |
+| <img src="docs/bilder/beispiel-zeichnung.jpg" width="400" alt="Kinderzeichnung der Unterwasser-Welt"> | <img src="docs/bilder/beispiel-spiel.jpg" width="400" alt="Dieselbe Unterwasser-Welt im 3D-Spiel"> |
+
+<img src="docs/bilder/beispiel-figuren-3d.jpg" width="600" alt="Oben Kinderzeichnungen von Seepferdchen, Hai und Qualle, darunter die 3D-Modelle daraus">
+
+**[▶ Spielen und sehen, wie es entstanden ist: games.trina.dev](https://games.trina.dev)**
+
 ## Installation
 
 Voraussetzungen:
@@ -29,6 +39,7 @@ Voraussetzungen:
 - [Node.js](https://nodejs.org) ab Version 22.12, am besten die aktuelle LTS-Version (prüfen mit `node -v`). Mit Node 20 lassen sich die Spiele nicht bauen.
 - [Git](https://git-scm.com)
 - [Claude Code](https://code.claude.com) (Terminal, Desktop-App oder IDE), angemeldet mit deinem Claude-Konto
+  (Windows: mit dem offiziellen Installer einrichten, nicht über `npm install -g`, sonst findet der Abo-Modus `claude` nicht)
 - optional: [GitHub-CLI](https://cli.github.com) (`gh auth login`), um Spiele mit einem Klick auf GitHub zu sichern
 - optional: [Blender](https://www.blender.org), damit Claude 3D-Modelle per Code bauen kann
 
