@@ -32,6 +32,19 @@ Projekt öffnen und dort weiterbauen.
 
 **[▶ Spielen und sehen, wie es entstanden ist: games.trina.dev](https://games.trina.dev)**
 
+## So sieht der Generator aus
+
+<img src="docs/bilder/generator-3d-modelle.jpg" width="720" alt="Generator-Oberfläche, Schritt 3D-Modelle mit Heldin, Seepferdchen, Hai und Fisch">
+
+| Figuren: Zeichnungen auswählen, Bilder erzeugen | Spiel: Versionen spielen, Änderungen wünschen |
+| --- | --- |
+| <img src="docs/bilder/generator-figuren.jpg" width="400" alt="Schritt Figuren"> | <img src="docs/bilder/generator-spiel.jpg" width="400" alt="Schritt Spiel"> |
+
+- **Weboberfläche oder Claude Code:** Jeden Schritt kannst du in der Weboberfläche mit einem Klick machen oder in
+  Claude Code im Chat. Beides arbeitet im selben Spiel-Ordner, du kannst also jederzeit wechseln.
+- **Claude-Abo oder API:** Für jeden Lauf wählst du, ob Claude über dein Claude-Abo (Claude Code) oder über
+  API-Guthaben arbeitet. Mehr dazu unter [Bezahlweg](#bezahlweg-api-guthaben-oder-claude-abo).
+
 ## Installation
 
 Voraussetzungen:
