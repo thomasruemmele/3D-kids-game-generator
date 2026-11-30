@@ -10,7 +10,7 @@ was er kostet. Sprich Deutsch, einfach und ohne Fachjargon. Ein Schritt nach dem
 
 ## Schritte
 
-1. **Werkzeuge prüfen.** `node -v` (mindestens 20.12), `npm -v`, `git --version`.
+1. **Werkzeuge prüfen.** `node -v` (mindestens 22.12, ältere Versionen können die Spiele nicht bauen), `npm -v`, `git --version`.
    Fehlt etwas, nenne den Download (Node.js LTS von <https://nodejs.org>, Git von <https://git-scm.com>) und warte, bis die
    Person es installiert hat. Installiere nichts systemweit selbst.
    Optional: `claude --version` für den Abo-Modus und `gh --version` für „Auf GitHub sichern“.

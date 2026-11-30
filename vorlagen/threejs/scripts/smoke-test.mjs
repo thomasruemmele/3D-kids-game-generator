@@ -18,6 +18,14 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   executablePath: process.env.PW_CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+}).catch(async (err) => {
+  await server.close();
+  if (/Executable doesn't exist|playwright install/i.test(err.message)) {
+    console.error('Der Test-Browser fehlt noch. Einmal "npx playwright install chromium" in diesem Ordner ausführen, dann den Test wiederholen.');
+  } else {
+    console.error(`Der Test-Browser ließ sich nicht starten: ${err.message}`);
+  }
+  process.exit(1);
 });
 const fehler = [];
 let ergebnis = { ok: false };
