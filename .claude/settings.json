@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -v)",
+      "Bash(npm -v)",
+      "Bash(git --version)",
+      "Bash(npm install)",
+      "Bash(npm ci)",
+      "Bash(npm run vorlage:test)",
+      "Bash(npm run zugang)",
+      "Bash(npm run verknuepfen:*)",
+      "Bash(npx playwright install chromium)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)"
+    ]
+  }
+}

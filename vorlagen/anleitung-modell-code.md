@@ -55,7 +55,7 @@ und im Spiel gut läuft.
 4. Mindestens **zwei Verbesserungsrunden**: Vergleiche das Foto Seite an Seite mit der Vorlage. Stimmen Umriss, Proportionen,
    Farben, Anzahl der Teile? Schaut sie nach vorne? Steht sie auf y = 0? Sieht es von hinten und von der Seite auch gut aus?
    Verbessere das Skript, nicht die Datei von Hand.
-5. Zum Schluss `modell.glb`, `vorschau.png` und `NOTIZEN.md` prüfen. Antworte mit 2–4 Sätzen auf Deutsch für Thomas:
+5. Zum Schluss `modell.glb`, `vorschau.png` und `NOTIZEN.md` prüfen. Antworte mit 2–4 Sätzen auf Deutsch für die Familie:
    was entstanden ist, woraus es gebaut ist und was man über die Zahlen im Skript leicht ändern kann.
 
 ## Grenzen

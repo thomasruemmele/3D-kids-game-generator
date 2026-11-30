@@ -1,21 +1,25 @@
 {
-  "name": "spiele-generator",
-  "version": "0.1.0",
-  "description": "Lokaler Spiele-Generator: Konzept + Kinderzeichnungen -> spielbares 3D-Spiel mit Claude",
+  "name": "3d-kids-game-generator",
+  "version": "0.2.0",
+  "description": "Aus Kinderzeichnungen und einer Geschichte wird mit Claude ein spielbares 3D-Spiel für den Browser. Läuft lokal auf deinem Rechner.",
+  "license": "MIT",
+  "author": "Thomas Rümmele",
   "main": "server.js",
+  "type": "module",
   "scripts": {
     "start": "node server.js",
     "vorlage:test": "cd vorlagen/threejs && npm install && npm run build && npm run test",
-    "zugang": "node zugang-pruefen.mjs"
+    "zugang": "node zugang-pruefen.mjs",
+    "verknuepfen": "node verknuepfen.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/thomasruemmele/spiele-generator.git"
+    "url": "git+https://github.com/thomasruemmele/3D-kids-game-generator.git"
   },
   "bugs": {
-    "url": "https://github.com/thomasruemmele/spiele-generator/issues"
+    "url": "https://github.com/thomasruemmele/3D-kids-game-generator/issues"
   },
-  "homepage": "https://github.com/thomasruemmele/spiele-generator#readme",
+  "homepage": "https://github.com/thomasruemmele/3D-kids-game-generator#readme",
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.332",
     "@fontsource-variable/figtree": "^5.3.0",
@@ -25,7 +29,6 @@
     "multer": "^2.5.0",
     "pdfjs-dist": "^6.5.438"
   },
-  "type": "module",
   "private": true,
   "engines": {
     "node": ">=20.12"

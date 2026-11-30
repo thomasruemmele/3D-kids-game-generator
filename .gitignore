@@ -5,3 +5,4 @@ vorlagen/*/node_modules/
 vorlagen/*/dist/
 vorlagen/*/test-ergebnis/
 .DS_Store
+.claude/settings.local.json

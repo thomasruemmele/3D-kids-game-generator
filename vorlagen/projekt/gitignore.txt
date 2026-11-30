@@ -1,0 +1,10 @@
+.env
+.DS_Store
+.claude/settings.local.json
+spiel/node_modules/
+spiel/dist/
+spiel/test-ergebnis/
+figuren/*/code/.venv/
+archiv/
+laeufe/
+__pycache__/

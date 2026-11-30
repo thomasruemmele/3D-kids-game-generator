@@ -1,4 +1,4 @@
-// Oberfläche des Spiele-Generators: Projekte links, rechts die Bauanleitung in fünf Schritten.
+// Oberfläche des 3D Kids Game Generators: Projekte links, rechts die Bauanleitung in fünf Schritten.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -541,8 +541,8 @@ async function route() {
   $('#projekt').hidden = false;
   if (wechsel) {
     $('#projekt-name').textContent = projekt.name;
-    document.title = `${projekt.name} · Spiele-Generator`;
-    $('#abgleichen').hidden = !projekt.git;
+    document.title = `${projekt.name} · 3D Kids Game Generator`;
+    knoepfeGithub();
     $('#projekt-beschreibung').value = projekt.beschreibung || '';
     $('#engine').value = projekt.engine;
     zeigeAlles({ konzeptNeu: true });
@@ -552,6 +552,12 @@ async function route() {
   } else {
     zeigeSchritte();
   }
+}
+
+function knoepfeGithub() {
+  $('#abgleichen').hidden = !projekt.github;
+  $('#github-sichern').hidden = !projekt.git || !!projekt.github;
+  $('#projekt-ordner').textContent = projekt.ordner ? `Ordner: ${projekt.ordner}${projekt.github ? ` · GitHub: ${projekt.github.replace(/^https:\/\/github\.com\/|^git@github\.com:|\.git$/g, '')}` : ''}` : '';
 }
 
 // ---------- Läufe ----------
@@ -677,6 +683,7 @@ $('#neues-projekt').onsubmit = async (ev) => {
   try {
     const p = await api('/api/projekte', { method: 'POST', body: JSON.stringify({ name: ev.target.name.value }) });
     ev.target.reset();
+    if (p.hinweis) melde(p.hinweis);
     location.hash = `${p.slug}/material`;
   } catch (e) { fehler(e); }
 };
@@ -915,6 +922,30 @@ $('#abgleichen').onclick = async () => {
   } catch (e) { fehler(e); }
   knopf.disabled = false;
   knopf.lastChild.textContent = 'Mit GitHub abgleichen';
+};
+
+$('#github-sichern').onclick = async () => {
+  const knopf = $('#github-sichern');
+  if (!confirm(`In deinem GitHub-Konto ein neues privates Repo „${projekt.ordner.split(/[\\/]/).pop()}“ anlegen und den Stand hochladen?`)) return;
+  knopf.disabled = true;
+  try {
+    if (konzeptGeaendert) throw new Error('Bitte zuerst das Konzept speichern.');
+    const { adresse } = await api(`/api/projekte/${projekt.slug}/github`, { method: 'POST' });
+    melde(`Auf GitHub gesichert: ${adresse}`, 'ok');
+    projekt = await api(`/api/projekte/${projekt.slug}`);
+    knoepfeGithub();
+  } catch (e) { fehler(e); }
+  knopf.disabled = false;
+};
+
+$('#verknuepfen').onclick = async () => {
+  const pfad = prompt('Pfad zum Spiel-Ordner (der Ordner mit projekt.json), z. B. ~/github/mein-spiel');
+  if (!pfad) return;
+  try {
+    const p = await api('/api/projekte/verknuepfen', { method: 'POST', body: JSON.stringify({ pfad }) });
+    location.hash = `${p.slug}/material`;
+    await listeLaden();
+  } catch (e) { fehler(e); }
 };
 
 $('#lauf-schliessen').onclick = () => { $('#lauf').hidden = true; };

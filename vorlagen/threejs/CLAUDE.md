@@ -33,7 +33,7 @@ Dieser Ordner ist ein Browser-Spiel mit Vite + Three.js. Es startet als funktion
    Fehlt der Browser: `npx playwright install chromium`, dann erneut testen.
 6. Fehler beheben, bis Build und Test grün sind.
 7. `NOTIZEN.md` aktualisieren: was umgesetzt ist, welche Zeichnung zu welcher Figur wurde, offene Ideen.
-8. Zum Schluss eine kurze Zusammenfassung auf Deutsch (3–6 Sätze) für Thomas: was neu ist und wie man spielt.
+8. Zum Schluss eine kurze Zusammenfassung auf Deutsch (3–6 Sätze) für die Familie: was neu ist und wie man spielt.
 
 ## Qualität (Messlatte für jeden Lauf)
 

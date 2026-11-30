@@ -1,4 +1,4 @@
-// Spiele-Generator – lokaler Server. Start: npm start, dann http://localhost:4321 öffnen.
+// 3D Kids Game Generator – lokaler Server. Start: npm start, dann http://localhost:4321 öffnen.
 import { ueberschrieben, schluesselHinweis } from './lib/umgebung.js'; // zuerst: lädt .env
 import express from 'express';
 import multer from 'multer';
@@ -13,6 +13,7 @@ import * as tripo from './lib/tripo.js';
 import * as bildwege from './lib/bildwege.js';
 import * as modellwege from './lib/modellwege.js';
 import * as gitAbgleich from './lib/git.js';
+import * as repo from './lib/repo.js';
 import fs from 'node:fs/promises';
 
 
@@ -43,6 +44,9 @@ app.get('/api/status', asyncRoute(async (_req, res) => {
     bildwege: bildwege.uebersicht(),
     modellwege: modellwege.uebersicht(),
     engines: projekte.ENGINES,
+    git: await repo.gitVerfuegbar(),
+    githubCli: await repo.githubCli(),
+    spieleOrdner: projekte.SPIELE_ORDNER,
     budget: {
       konzept: Number(process.env.BUDGET_KONZEPT_USD || 3),
       neu: Number(process.env.BUDGET_NEU_USD || 10),
@@ -57,6 +61,10 @@ app.get('/api/projekte', asyncRoute(async (_req, res) => {
 
 app.post('/api/projekte', asyncRoute(async (req, res) => {
   res.json(await projekte.anlegen(req.body || {}));
+}));
+
+app.post('/api/projekte/verknuepfen', asyncRoute(async (req, res) => {
+  res.json(await projekte.verknuepfen(req.body?.pfad));
 }));
 
 app.get('/api/projekte/:slug', asyncRoute(async (req, res) => {
@@ -156,6 +164,11 @@ app.post('/api/projekte/:slug/abgleichen', asyncRoute(async (req, res) => {
   res.json(await gitAbgleich.abgleichen(req.params.slug));
 }));
 
+app.post('/api/projekte/:slug/github', asyncRoute(async (req, res) => {
+  if (laeufe.aktiverLauf(req.params.slug)) throw new Error('Bitte warten, bis Claude fertig ist.');
+  res.json(await gitAbgleich.sichern(req.params.slug));
+}));
+
 app.post('/api/projekte/:slug/laeufe', asyncRoute(async (req, res) => {
   const { art, modus, wunsch } = req.body || {};
   res.json(await laeufe.starten({ slug: req.params.slug, art, modus, wunsch }));
@@ -189,7 +202,8 @@ app.use('/spiel/:slug/:version', (req, res, next) => {
 figuren.wiederaufnehmen().catch((e) => console.error('Tripo-Aufgaben:', e.message));
 
 app.listen(PORT, HOST, () => {
-  console.log(`Spiele-Generator läuft: http://localhost:${PORT}`);
+  console.log(`3D Kids Game Generator läuft: http://localhost:${PORT}`);
+  console.log(`Neue Spiele entstehen in: ${projekte.SPIELE_ORDNER}`);
   console.log(`Modell: ${runner.modell()} · API-Schlüssel ${runner.hatApiSchluessel() ? `gefunden (${schluesselHinweis()})` : 'fehlt (nur Abo-Modus möglich)'}`);
   if (ueberschrieben.length) console.log(`Hinweis: ${ueberschrieben.join(', ')} war auch im Terminal gesetzt, mit anderem Wert. Der Generator nimmt den Wert aus .env.`);
   const fremd = runner.UMLEITUNGEN.filter((n) => process.env[n]);
