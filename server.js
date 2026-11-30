@@ -17,6 +17,11 @@ import * as repo from './lib/repo.js';
 import fs from 'node:fs/promises';
 
 
+const [nodeHaupt, nodeNeben] = process.versions.node.split('.').map(Number);
+if (nodeHaupt < 22 || (nodeHaupt === 22 && nodeNeben < 12)) {
+  console.warn(`Achtung: Node.js ${process.versions.node} ist zu alt. Die Spiele brauchen mindestens 22.12 (https://nodejs.org, LTS).`);
+}
+
 const app = express();
 const upload = multer({ dest: path.join(os.tmpdir(), 'spiele-generator-uploads'), limits: { fileSize: 50 * 1024 * 1024 }, defParamCharset: 'utf8' });
 const PORT = Number(process.env.PORT || 4321);

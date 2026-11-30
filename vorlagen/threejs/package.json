@@ -12,6 +12,9 @@
   "dependencies": {
     "three": "^0.187.0"
   },
+  "engines": {
+    "node": ">=22.12"
+  },
   "devDependencies": {
     "playwright": "^1.65.1",
     "vite": "^8.4.0"

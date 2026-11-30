@@ -2,7 +2,7 @@
 
 > **English summary:** A local web app that turns children's drawings and a story into a playable 3D browser game,
 > built by Claude (Anthropic). Clone it, open the folder in Claude Code, run `/einrichten` (setup) and follow the
-> five steps in the app: concept, character images, 3D models, game. Every game lives in its own Git repository
+> steps in the app: material, concept, character images, 3D models, game. Every game lives in its own Git repository
 > next to the generator. The interface and the instructions for Claude are in German. MIT licensed.
 
 Eine kleine App, die auf deinem Rechner läuft (macOS, Windows oder Linux). Du lädst eine Geschichte oder ein Spielkonzept
@@ -22,13 +22,24 @@ mit eigenem Git-Repo, z. B. `~/github/hasenmaus-abenteuer`. Darin liegen Materia
 Versionen. Den Ordner kannst du mit einem Klick als privates Repo auf GitHub sichern und auch in Claude Code als eigenes
 Projekt öffnen und dort weiterbauen.
 
+## Beispiel: Hasenmaus-Abenteuer
+
+| Kinderzeichnung | Im Spiel |
+| --- | --- |
+| <img src="docs/bilder/beispiel-zeichnung.jpg" width="400" alt="Kinderzeichnung der Unterwasser-Welt"> | <img src="docs/bilder/beispiel-spiel.jpg" width="400" alt="Dieselbe Unterwasser-Welt im 3D-Spiel"> |
+
+<img src="docs/bilder/beispiel-figuren-3d.jpg" width="600" alt="Oben Kinderzeichnungen von Seepferdchen, Hai und Qualle, darunter die 3D-Modelle daraus">
+
+**[▶ Spielen und sehen, wie es entstanden ist: games.trina.dev](https://games.trina.dev)**
+
 ## Installation
 
 Voraussetzungen:
 
-- [Node.js](https://nodejs.org) ab Version 20.12 (LTS genügt, prüfen mit `node -v`)
+- [Node.js](https://nodejs.org) ab Version 22.12, am besten die aktuelle LTS-Version (prüfen mit `node -v`). Mit Node 20 lassen sich die Spiele nicht bauen.
 - [Git](https://git-scm.com)
 - [Claude Code](https://code.claude.com) (Terminal, Desktop-App oder IDE), angemeldet mit deinem Claude-Konto
+  (Windows: mit dem offiziellen Installer einrichten, nicht über `npm install -g`, sonst findet der Abo-Modus `claude` nicht)
 - optional: [GitHub-CLI](https://cli.github.com) (`gh auth login`), um Spiele mit einem Klick auf GitHub zu sichern
 - optional: [Blender](https://www.blender.org), damit Claude 3D-Modelle per Code bauen kann
 
@@ -57,7 +68,12 @@ cp .env.example .env          # Windows: copy .env.example .env – dann .env ö
 npm run vorlage:test          # prüft die Spielvorlage (installiert sie und testet im Browser)
 ```
 
-Falls `vorlage:test` meldet, dass der Browser fehlt: `cd vorlagen/threejs && npx playwright install chromium`.
+Falls `vorlage:test` meldet, dass der Browser fehlt: `cd vorlagen/threejs && npx playwright install chromium`, dann
+`cd ../..` und `npm run vorlage:test` noch einmal.
+
+Jedes Spiel bekommt ein eigenes Git-Repo. Hast du Git noch nie benutzt, braucht es einmal deinen Namen:
+`git config --global user.name "Dein Name"` und `git config --global user.email "du@example.com"`.
+Für den Abo-Modus einmal `claude` starten und mit `/login` anmelden.
 
 Nach jeder Änderung an `.env` den Server neu starten. Den Claude-API-Schlüssel legst du in der
 [Claude Console](https://platform.claude.com) unter „API Keys“ an. Er gehört nur in die Datei `.env`
